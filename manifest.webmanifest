@@ -1,0 +1,39 @@
+{
+  "name": "פריים WATCH",
+  "short_name": "פריים WATCH",
+  "description": "משחק מטמון קולנועי לבית הספר: שאלות קולנוע, שוטים וחתיכות מפה עד האוצר",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0b07",
+  "theme_color": "#0f0b07",
+  "icons": [
+    {
+      "src": "icons/framewatch-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/framewatch-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/framewatch-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/framewatch-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

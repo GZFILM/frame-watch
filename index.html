@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>פריים WATCH</title>
+<meta name="description" content="משחק מטמון קולנועי לבית הספר: עונים על שאלות קולנוע, מצלמים שוטים ואוספים חתיכות מפה עד האוצר.">
+<meta name="theme-color" content="#0f0b07">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/framewatch-icon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/framewatch-icon-48.png">
+<link rel="apple-touch-icon" href="icons/framewatch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="פריים WATCH">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="פריים WATCH">
+<meta property="og:description" content="משחק מטמון קולנועי לבית הספר מבית G.Z aLAB">
+<meta property="og:image" content="https://gzfilm.github.io/frame-watch/icons/framewatch-icon-512.png">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Rubik+Dirt&family=Suez+One&family=Karantina:wght@400;700&family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow column, an expedition journal lit by a camera monitor: View&Finder family palette (dark, amber, mono read-outs, viewfinder frames) over a faint treasure map, with parchment map pieces as rewards. */
+:root{
+  --bg:#0f0b07; --panel:#1a140d; --panel2:#130e09; --line:#3b2f1f; --fg:#f3e9d2; --dim:#a89a82;
+  --parch:#e9d6a6; --parch-ink:#2b1c0c; --title:"Suez One","Karantina","Heebo",serif;
+  --accent:#f2b33d; --accent-ink:#1a1405; --ok:#5fd18a; --warn:#ff8a5c; --rec:#e8322f;
+  --ui:"Heebo",system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;
+  --display:"Karantina","Heebo",Impact,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:18px;line-height:1.5;
+  background-image:radial-gradient(ellipse 90% 460px at 50% -80px,rgba(242,140,40,.22),rgba(242,140,40,0)),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22980%22 viewBox=%220 0 640 980%22 fill=%22none%22 stroke=%22%23f2b33d%22 stroke-linecap=%22round%22%3E%3Cg opacity=%22.07%22 stroke-width=%221.2%22%3E%3Cpath d=%22M-20 210C90 150 170 250 290 200S520 120 660 190%22/%3E%3Cpath d=%22M-20 250C90 190 180 290 300 240S520 165 660 235%22/%3E%3Cpath d=%22M-20 640C120 590 200 700 330 650S540 580 660 640%22/%3E%3Cpath d=%22M-20 685C120 635 210 745 340 695S540 625 660 690%22/%3E%3Cpath d=%22M430 420c40-30 110-20 120 30s-50 80-100 60-60-60-20-90z%22/%3E%3Cpath d=%22M455 440c25-18 65-12 72 18s-30 48-60 36-36-36-12-54z%22/%3E%3C/g%3E%3Cpath opacity=%22.16%22 stroke-width=%223%22 stroke-dasharray=%222 14%22 d=%22M70 900C150 820 60 720 170 660S330 700 380 600 300 470 420 400 560 330 540 210%22/%3E%3Cg opacity=%22.2%22 stroke-width=%224%22%3E%3Cpath d=%22M524 192l32 32M556 192l-32 32%22/%3E%3C/g%3E%3Cg opacity=%22.13%22 stroke-width=%221.5%22 transform=%22translate%2896 330%29%22%3E%3Ccircle r=%2246%22/%3E%3Ccircle r=%2234%22/%3E%3Cpath d=%22M0-60L9-9 60 0 9 9 0 60-9 9-60 0-9-9Z%22/%3E%3Cpath d=%22M-30-30L30 30M30-30L-30 30%22/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,repeat-y;background-position:center top,center top}
+#app{max-width:640px;margin:0 auto;padding-block:16px 28px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:14px}
+h1,h2{margin:0;font-family:var(--title);font-weight:400;line-height:1;text-wrap:balance}
+h1{font-size:clamp(56px,16.5vw,108px);transform:rotate(-3deg);transform-origin:center;text-align:center;padding-block:10px 14px}
+h1 span{display:block;font-family:"Rubik Dirt",var(--title);font-size:.5em;letter-spacing:.12em;color:var(--fg)}
+h1 b{display:block;font-family:"Rye","Rubik Dirt",var(--title);font-weight:400;line-height:1.15;background:linear-gradient(#fff0b0 8%,#f2b33d 48%,#c2611a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #7a3410) drop-shadow(0 6px 0 #2e1206) drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+h1.solo{background:linear-gradient(#fff0b0 8%,#f2b33d 48%,#c2611a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3410) drop-shadow(0 6px 0 #2e1206)}
+h2{font-size:clamp(30px,7.5vw,42px);color:var(--accent)}
+p{margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.muted{color:var(--dim)} .small{font-size:.85rem}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.stripes{height:12px;border-radius:3px;background:repeating-linear-gradient(115deg,var(--accent) 0 22px,#111 22px 44px)}
+
+/* HUD */
+.slate{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.slate .cell{padding:8px 12px;border-inline-start:1px solid var(--line);min-width:0}
+.slate .cell:first-child{border:0}
+.slate .k{font-size:.72rem;color:var(--dim);letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.slate .v.low{color:var(--warn)}
+.slate .v{font-family:var(--display);font-weight:700;font-size:2.3rem;line-height:.95;color:var(--accent);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.slate .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.strip{display:flex;gap:6px;direction:ltr}
+.strip i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.strip i.on{background:var(--accent)} .strip i.now{background:#fff}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:inset 0 0 0 5px var(--panel),inset 0 0 0 6px rgba(242,179,61,.16)}
+/* a piece of the treasure map */
+.clue{background:var(--parch);color:var(--parch-ink);padding:16px;border-radius:3px;display:flex;flex-direction:column;gap:10px;transform:rotate(-.7deg);
+  background-image:radial-gradient(circle at 12% 18%,rgba(120,70,20,.22),rgba(120,70,20,0) 34%),radial-gradient(circle at 88% 86%,rgba(120,70,20,.28),rgba(120,70,20,0) 40%);
+  box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(90,50,15,.35),inset 0 0 40px rgba(120,70,20,.3);
+  clip-path:polygon(0 2%,6% 0,19% 1.5%,33% 0,52% 1.2%,70% 0,86% 1.6%,100% 0,99% 22%,100% 47%,98.6% 71%,100% 100%,84% 98.6%,63% 100%,41% 98.5%,22% 100%,7% 98.8%,0 100%,1.2% 70%,0 44%,1.4% 20%)}
+.clue:nth-child(even){transform:rotate(.6deg)}
+.clue .eyebrow{color:#7a4a1c;font-family:var(--display);font-size:1.4rem;letter-spacing:0;line-height:1;font-weight:700}
+.clue .big{font-family:var(--title);font-weight:400;font-size:1.45rem}
+.clue .vf{border-color:#7a4a1c}
+/* the treasure map: a trail of stations, each showing the team's own shot */
+.tmap{position:relative;background:var(--parch);color:var(--parch-ink);border-radius:4px;overflow:hidden;direction:ltr;
+  background-image:radial-gradient(circle at 10% 8%,rgba(120,70,20,.25),rgba(120,70,20,0) 30%),radial-gradient(circle at 92% 94%,rgba(120,70,20,.3),rgba(120,70,20,0) 36%);
+  box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(90,50,15,.35),inset 0 0 60px rgba(120,70,20,.3)}
+.tmap svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.node .pic{width:84px;height:84px;border-radius:50%;border:3px dashed #7a4a1c;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.25);
+  font-family:var(--display);font-size:2.4rem;font-weight:700;color:#7a4a1c;line-height:1}
+.node.done .pic{border-style:solid;border-color:#5a2e0c;background:#000;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.node .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.node .pic svg{position:static;width:40px;height:40px;stroke:#f2b33d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node.now .pic{border-style:solid;border-color:var(--rec);background:var(--accent);color:var(--accent-ink);font-family:var(--ui);font-size:.95rem;font-weight:800;line-height:1.1}
+.node.x .pic{border:0;background:none;font-family:var(--title);font-size:4.4rem;color:#a3261c}
+.node .nt{font-family:var(--mono);font-size:12px;font-weight:600;background:#2b1c0c;color:var(--accent);padding:1px 7px;border-radius:4px;direction:ltr}
+.node .nl{font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1;direction:rtl}
+@media (prefers-reduced-motion:no-preference){.node.now .pic{animation:here 1s ease-in-out infinite alternate} @keyframes here{to{transform:scale(1.08)}}}
+.score{font-family:var(--title);font-size:clamp(64px,18vw,104px);line-height:1;text-align:center;background:linear-gradient(#fff0b0 8%,#f2b33d 48%,#c2611a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3410) drop-shadow(0 6px 0 #2e1206)}
+.bq.good{border-color:var(--ok);color:var(--ok)}
+#camui{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.camstage{position:relative;flex:1;min-height:0}
+.camstage video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.camstage::before,.camstage::after{content:"";position:absolute;inset:18px;pointer-events:none;z-index:2;
+  background:linear-gradient(var(--fg),var(--fg)) top left/34px 4px no-repeat,linear-gradient(var(--fg),var(--fg)) top left/4px 34px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) bottom right/34px 4px no-repeat,linear-gradient(var(--fg),var(--fg)) bottom right/4px 34px no-repeat}
+.camstage::after{transform:scaleX(-1)}
+.camstage .g{position:absolute;inset:0;pointer-events:none;opacity:.3;
+  background:linear-gradient(#fff,#fff) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff,#fff) 66.66% 0/1px 100% no-repeat,
+   linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 66.66%/100% 1px no-repeat}
+.camstage .tag{position:absolute;z-index:3;left:30px;top:calc(env(safe-area-inset-top,0px) + 28px);font-family:var(--mono);font-size:15px;font-weight:600;color:var(--accent);background:rgba(0,0,0,.6);padding:3px 9px;border-radius:4px;direction:ltr}
+#camfail{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg)}
+#camfail #cammsg{font-size:1.3rem;font-weight:700}
+.cambar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
+.cambar button:not(.shutter){min-width:110px;min-height:48px;padding:8px 12px;font-size:.95rem;font-weight:500}
+.btimer{display:flex;align-items:center;gap:14px;direction:ltr}
+.btimer b{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:.9;color:var(--accent);min-width:1.3em;text-align:center;font-variant-numeric:tabular-nums}
+.btimer i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.btimer u{display:block;height:100%;background:var(--accent);border-radius:5px}
+.btimer.low b{color:var(--warn)} .btimer.low u{background:var(--warn)}
+.card.win{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 50px rgba(242,179,61,.2),inset 0 0 0 5px var(--panel),inset 0 0 0 6px rgba(242,179,61,.16)}
+.eyebrow{font-size:.75rem;font-weight:500;letter-spacing:.06em;color:var(--dim)}
+.tape{align-self:flex-start;color:var(--accent);font-weight:700;font-size:.95rem;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.tape svg{width:26px;height:26px;flex:none;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.big{font-size:1.5rem;font-weight:700;line-height:1.3}
+.tape{font-family:var(--display);font-size:1.7rem!important;line-height:1;letter-spacing:0!important}
+legend{font-family:var(--display);font-size:1.7rem!important;line-height:1}
+
+button{font:inherit;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);
+  padding:13px 18px;border-radius:12px;cursor:pointer;min-height:54px;text-align:center}
+button:active{background:rgba(255,255,255,.1)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800;font-size:1.25rem;border-radius:999px;min-height:60px}
+button.primary:active{filter:brightness(.9)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.cut{border-color:var(--warn);color:var(--warn)}
+button.ghost{font-weight:500;min-height:44px;padding:8px 14px;font-size:.95rem;color:var(--dim);border-radius:999px}
+button.wide{width:100%}
+button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt{text-align:start;font-weight:500;font-size:1.1rem}
+.opt.bad{border-color:var(--warn);color:var(--warn);text-decoration:line-through;opacity:.7}
+.msg{font-weight:700;color:var(--warn)} .msg.good{color:var(--ok)}
+.shutter{align-self:center;width:84px;height:84px;min-height:84px;padding:0;border-radius:50%;border:4px solid #fff;background:transparent;display:grid;place-items:center}
+.shutter span{width:64px;height:64px;border-radius:50%;background:var(--rec);transition:transform .1s}
+.shutter:active span{transform:scale(.86)}
+.shutlbl{text-align:center;font-weight:700}
+
+/* viewfinder frame around every picture */
+.vf{position:relative;background:#000;aspect-ratio:16/9;max-width:100%;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+.vf img,.vf svg{width:100%;height:100%;object-fit:cover;display:block}
+.vf.fit img{object-fit:contain}
+.vf::before,.vf::after{content:"";position:absolute;inset:9px;pointer-events:none;z-index:2;
+  background:
+   linear-gradient(var(--fg),var(--fg)) top left/22px 3px no-repeat,linear-gradient(var(--fg),var(--fg)) top left/3px 22px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) bottom right/22px 3px no-repeat,linear-gradient(var(--fg),var(--fg)) bottom right/3px 22px no-repeat}
+.vf::after{transform:scaleX(-1)}
+.vf .g{position:absolute;inset:0;pointer-events:none;opacity:.28;
+  background:linear-gradient(#fff,#fff) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff,#fff) 66.66% 0/1px 100% no-repeat,
+   linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 66.66%/100% 1px no-repeat}
+.vf .tag{position:absolute;z-index:3;left:18px;bottom:16px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);
+  background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px;direction:ltr;display:flex;align-items:center;gap:6px}
+.vf .tag.take::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ladder figure,.sheet figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ladder figcaption,.sheet figcaption{font-size:.8rem;color:var(--dim)}
+@media (max-width:460px){.two{grid-template-columns:1fr}.ladder{grid-template-columns:repeat(2,1fr)}}
+
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;color:var(--dim);font-size:.9rem}
+.stats>div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 8px}
+.stats b{display:block;font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:.9;color:var(--accent);direction:ltr;font-variant-numeric:tabular-nums}
+
+label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:500;color:var(--dim)}
+input[type=text],input[type=password],textarea,select{font:inherit;font-size:1rem;color:var(--fg);background:#0f1014;
+  border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.pin{font-family:var(--mono)!important;font-size:1.6rem!important;letter-spacing:.35em;text-align:center;max-width:220px;direction:ltr}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--panel)}
+legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
+.brand{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--dim);direction:ltr;padding-top:10px}
+.brand b{color:var(--accent);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  .card{animation:in .22s ease-out} @keyframes in{from{transform:translateY(8px)}to{transform:none}}
+  .btimer.low b{animation:beat .5s ease-in-out infinite alternate} @keyframes beat{to{transform:scale(1.25)}}
+  .card.win .clue{animation:pop .5s ease-out} @keyframes pop{from{transform:scale(.9) rotate(-4deg)}to{transform:rotate(-.7deg)}}
+}
+</style>
+<div dir="rtl" lang="he">
+<div id="app"></div>
+<div id="camui" hidden>
+ <div class="camstage"><video id="camv" playsinline autoplay muted></video><div class="g"></div><span class="tag" id="camtag"></span>
+  <div id="camfail" hidden><p id="cammsg"></p><p class="muted" id="camhelp"></p><button class="primary" id="camretry">מנסים שוב לפתוח מצלמה</button><button id="camfb">מצלמים דרך מצלמת המכשיר או הגלריה</button><p class="num muted small" id="camcode"></p></div></div>
+ <div class="cambar"><button id="camx">ביטול</button><button class="shutter" id="camshoot" aria-label="מצלמים"><span></span></button><button id="camflip">מצלמה אחרת</button></div>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="pick" accept="image/*" hidden>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>
+(function(){
+'use strict';
+/* ---------- shot sizes: one drawing, cropped differently for every size ---------- */
+var SH={
+ ELS:{n:'לונג שוט קיצוני',d:'רואים את כל המקום. הדמות קטנה מאוד בפריים.',vb:'0 0 400 225'},
+ LS:{n:'לונג שוט',d:'כל הגוף בפריים, מהראש ועד הרגליים.',vb:'138 84 124 70'},
+ MS:{n:'מדיום שוט',d:'מהמותניים ומעלה.',vb:'168 91 64 36'},
+ MCU:{n:'מדיום קלוז־אפ',d:'מהחזה ומעלה.',vb:'178.7 92 42.7 24'},
+ CU:{n:'קלוז־אפ',d:'הפנים ממלאות את הפריים.',vb:'187.5 93 24.9 14'},
+ ECU:{n:'אקסטרים קלוז־אפ',d:'פרט אחד בלבד ממלא את הפריים: עין, יד, חפץ קטן.',vb:'194.6 97.9 6 3.4'}
+};
+var SCENE='<defs><linearGradient id="fa-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="152"><stop offset="0" stop-color="#141a3a"/><stop offset=".45" stop-color="#5b3157"/><stop offset=".8" stop-color="#d9773f"/><stop offset="1" stop-color="#f6c15a"/></linearGradient>'+
+ '<radialGradient id="fa-sun" gradientUnits="userSpaceOnUse" cx="300" cy="130" r="72"><stop offset="0" stop-color="#fff3c4"/><stop offset=".3" stop-color="#ffd36b" stop-opacity=".85"/><stop offset="1" stop-color="#f2b33d" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="fa-gnd" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="225"><stop offset="0" stop-color="#3b2a3c"/><stop offset="1" stop-color="#120f18"/></linearGradient></defs>'+
+ '<rect x="0" y="0" width="400" height="152" fill="url(#fa-sky)"/><circle cx="300" cy="130" r="72" fill="url(#fa-sun)"/><circle cx="300" cy="130" r="19" fill="#fff1bf"/>'+
+ '<path d="M0 152V128Q50 112 110 126T230 122T330 130T400 120V152Z" fill="#4a2c4f" opacity=".85"/>'+
+ '<rect x="28" y="72" width="124" height="80" fill="#17152a"/><rect x="24" y="66" width="132" height="7" fill="#0f0e1d"/>'+
+ '<g fill="#f6c768"><rect x="40" y="82" width="20" height="15"/><rect x="80" y="82" width="20" height="15"/><rect x="120" y="82" width="20" height="15"/><rect x="40" y="110" width="20" height="15"/><rect x="120" y="110" width="20" height="15"/></g>'+
+ '<rect x="82" y="118" width="16" height="34" fill="#0b0a14"/><rect x="163" y="38" width="1.600" height="114" fill="#0f0e1d"/><path d="M164.600 39h17l-4 5 4 5h-17z" fill="#2f8f9d"/>'+
+ '<rect x="347" y="104" width="6" height="48" fill="#0f0e1d"/><g fill="#141226"><circle cx="350" cy="90" r="24"/><circle cx="333" cy="100" r="16"/><circle cx="367" cy="100" r="16"/></g>'+
+ '<rect x="0" y="150" width="400" height="75" fill="url(#fa-gnd)"/><rect x="0" y="149.600" width="400" height=".8" fill="#f6c15a" opacity=".55"/>'+
+ '<path d="M195 150h11l-58 26-22-3z" fill="#000" opacity=".35"/>'+
+ '<ellipse cx="196.500" cy="150" rx="3.400" ry="1.500" fill="#f1eee6"/><ellipse cx="203.500" cy="150" rx="3.400" ry="1.500" fill="#f1eee6"/>'+
+ '<rect x="194" y="127" width="5.400" height="22.500" rx="1" fill="#232a4a"/><rect x="200.600" y="127" width="5.400" height="22.500" rx="1" fill="#232a4a"/>'+
+ '<circle cx="189.700" cy="127" r="2" fill="#f2c79f"/><circle cx="210.300" cy="127" r="2" fill="#f2c79f"/>'+
+ '<rect x="187.600" y="109" width="4.200" height="17.500" rx="2.100" fill="#2f8f9d"/><rect x="208.200" y="109" width="4.200" height="17.500" rx="2.100" fill="#3aa6b5"/>'+
+ '<rect x="192" y="108" width="16" height="21" rx="3" fill="#2f8f9d"/><path d="M204 108h1a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3h-1z" fill="#3aa6b5"/>'+
+ '<rect x="198" y="104.500" width="4" height="4.500" fill="#d9a57c"/><path d="M197 108l3 3.600 3-3.600z" fill="#f2c79f"/>'+
+ '<circle cx="194.100" cy="100.600" r="1.100" fill="#e3b189"/><circle cx="205.900" cy="100.600" r="1.100" fill="#f2c79f"/>'+
+ '<circle cx="200" cy="100" r="6" fill="#f2c79f"/><path d="M204.200 95.700A6 6 0 0 1 204.200 104.300" fill="none" stroke="#ffe7b0" stroke-width=".5" stroke-linecap="round"/>'+
+ '<path d="M193.900 99.600C193.600 94.800 197 93.400 200 93.400s6.400 1.400 6.100 6.200c-.9-1.900-2.200-3-3.600-3.300-1.600.9-4.600 1.200-6.300.6-1 .5-1.800 1.400-2.300 2.700z" fill="#2a1a14"/>'+
+ '<g fill="none" stroke="#2a1a14" stroke-linecap="round"><path d="M196.600 98.700q1-.5 2 0M201.400 98.700q1-.5 2 0" stroke-width=".3"/></g>'+
+ '<circle cx="196.300" cy="101.900" r=".85" fill="#f29a8a" opacity=".45"/><circle cx="203.700" cy="101.900" r=".85" fill="#f29a8a" opacity=".45"/>'+
+ EYE(197.6)+EYE(202.4)+
+ '<path d="M199.750 101.400q.25.3.5 0" fill="none" stroke="#c98f68" stroke-width=".2" stroke-linecap="round"/>'+
+ '<path d="M198.300 103q1.700 1.200 3.400 0" fill="none" stroke="#8a3b2e" stroke-width=".35" stroke-linecap="round"/>';
+function EYE(x){return '<ellipse cx="'+x+'" cy="99.800" rx="1.050" ry=".68" fill="#fff"/><circle cx="'+x+'" cy="99.800" r=".5" fill="#6b3f1d"/><circle cx="'+x+'" cy="99.800" r=".24" fill="#120a06"/>'+
+ '<circle cx="'+(x+.16)+'" cy="99.640" r=".1" fill="#fff"/><path d="M'+(x-1.05)+' 99.800q1.050-.95 2.100 0" fill="none" stroke="#2a1a14" stroke-width=".14" stroke-linecap="round"/>';}
+function fig(k){return '<div class="vf"><svg viewBox="'+SH[k].vb+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+SH[k].n+'">'+SCENE+'</svg><div class="g"></div><span class="tag">'+k+'</span></div>';}
+
+/* ---------- default game (an example route — the teacher replaces it) ---------- */
+var VER=5;function defaults(){return{v:VER,minutes:30,teams:4,perSt:2,perV:2,bSec:5,bSecV:2,title:'פריים WATCH',pin:'1234',approval:'teacher',code:'אקשן',
+ stations:[
+  {clue:'המקום שבו הכדור תמיד בפריים.',where:'מגרש הספורט',q:'איך קוראים בקולנוע למקום שבו מצלמים סצנה?',opts:['טריילר','לוקיישן','פסקול'],ans:1,shot:'ELS',task:'צלמו את כל המגרש, כשחבר צוות אחד עומד רחוק במרכז.'},
+  {clue:'אלפי סיפורים מחכים שם בשקט על המדפים.',where:'הספרייה',q:'הרבה סרטים מתחילים מספר. איזה מהסרטים האלה נעשה על פי סדרת ספרים?',opts:['צעצוע של סיפור','שרק 2','הארי פוטר'],ans:2,shot:'MS',task:'צלמו חבר צוות מחזיק ספר, מהמותניים ומעלה.'},
+  {clue:'כאן כל יום לימודים מתחיל ונגמר.',where:'שער בית הספר',q:'איך קוראים לשוט בתחילת הסצנה, שמראה לצופים איפה הסיפור מתרחש?',opts:['שוט פתיחה','קלוז־אפ','שוט תגובה'],ans:0,shot:'LS',task:'צלמו חבר צוות ליד השער, מהראש ועד הרגליים.'},
+  {clue:'המקום שמרווה את הצמא בהפסקה.',where:'הברזייה',q:'מי בצוות הצילום מקליט את הקולות, כמו טפטוף של מים?',opts:['התאורן','איש הסאונד','המלביש'],ans:1,shot:'ECU',task:'צלמו ברז או טיפת מים ממש מקרוב, כך שרק הם ממלאים את הפריים.'},
+  {clue:'כשהצלצול של ההפסקה נשמע, כולם רצים לשם.',where:'החצר',q:'בחצר משחקים. איזה מהסרטים האלה נעשה על פי משחק?',opts:['האחים סופר מריו','מואנה','מלך האריות'],ans:0,shot:'CU',task:'צלמו פנים של חבר צוות עם הבעה של הפתעה.'},
+  {clue:'דרך ארוכה עם דלתות משני הצדדים. בשיעור שקט בה, בהפסקה רועש.',where:'המסדרון',q:'איך קוראים לכל מה שבונים ומסדרים במקום הצילום, כדי שייראה כמו העולם של הסיפור?',opts:['תסריט','פסקול','תפאורה'],ans:2,shot:'MCU',task:'צלמו חבר צוות מהחזה ומעלה, כשהמסדרון הארוך נמשך מאחוריו.'}
+ ],
+ bonus:[
+  {q:'איזה גיבור־על יורה קורים ומטפס על קירות?',opts:['ספיידרמן','באטמן','סופרמן'],ans:0},
+  {q:'מה אומר חוק השלישים?',opts:['שמים את הנושא תמיד בדיוק במרכז','מחלקים את הפריים לשלושה חלקים וממקמים את הנושא על הקווים','מצלמים כל שוט שלוש פעמים'],ans:1},
+  {q:'איזה גיבור־על הגיע מכוכב אחר ויודע לעוף?',opts:['באטמן','ספיידרמן','סופרמן'],ans:2},
+  {q:'איזה שוט הכי מתאים כדי להראות רגש על הפנים?',opts:['לונג שוט קיצוני','קלוז־אפ','לונג שוט'],ans:1},
+  {q:'איזה גיבור־על לובש חליפת ברזל שהוא בנה בעצמו?',opts:['קפטן אמריקה','איירון מן','האלק'],ans:1},
+  {q:'מה צועקים רגע לפני שמתחילים לצלם?',opts:['קאט!','אקשן!','ראפ!'],ans:1},
+  {q:'מי כותב את הסיפור של הסרט?',opts:['התסריטאי','הצלם','המאפר'],ans:0},
+  {q:'מה זה סטוריבורד?',opts:['רשימת השחקנים','ציורים של השוטים לפני הצילום','המוזיקה של הסרט'],ans:1},
+  {q:'מצלמה שמצלמת מלמעלה גורמת לדמות להיראות...',opts:['חזקה ומאיימת','קטנה וחלשה','מהירה יותר'],ans:1},
+  {q:'מה עושה העורך?',opts:['מחבר את השוטים לסרט אחד','מחזיק את המיקרופון','מאפר את השחקנים'],ans:0},
+  {q:'איך נקרא שוט שמצולם מנקודת המבט של הדמות?',opts:['POV','ELS','REC'],ans:0},
+  {q:'מה זה פסקול?',opts:['רשימת השחקנים','המוזיקה והקולות של הסרט','הכרזה של הסרט'],ans:1},
+  {q:'איך קוראים לקטע קצר שמפרסם סרט לפני שהוא יוצא?',opts:['טריילר','תסריט','קלוז־אפ'],ans:0},
+  {q:'מה זה סרט אנימציה?',opts:['סרט בלי קול','סרט קצר מאוד','סרט מצויר או ממוחשב'],ans:2},
+  {q:'מה מקישים מול המצלמה לפני כל טייק?',opts:['חצובה','קלאפר','מיקרופון'],ans:1},
+  {q:'על מה מעמידים את המצלמה כדי שלא תזוז?',opts:['חצובה','קלאפר','פנס'],ans:0},
+  {q:'מה עושה התאורן?',opts:['כותב את התסריט','בוחר את השחקנים','אחראי על האור בצילום'],ans:2},
+  {q:'כמה תמונות בערך יש בשנייה אחת של סרט?',opts:['2','24','1000'],ans:1}
+ ],
+ clues:[
+  {text:'אקסטרים קלוז־אפ: האוצר נוגע במשהו חום ומחוספס.',img:''},
+  {text:'קלוז־אפ: יש לידו עלים ירוקים.',img:''},
+  {text:'מדיום קלוז־אפ: הוא נמצא בגובה הברכיים שלכם.',img:''},
+  {text:'מדיום שוט: הוא מסתתר מתחת למשהו שיושבים עליו.',img:''},
+  {text:'לונג שוט: זה בחוץ, בחצר, ליד עץ גדול.',img:''},
+  {text:'לונג שוט קיצוני: העץ הגדול שליד המגרש. חפשו מתחת לספסל!',img:''}
+ ]};}
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+var mem={},dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise(function(res){try{var r=indexedDB.open('frame-adventure',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){res(null);};}catch(e){res(null);}});return dbp;}
+function load(k){return db().then(function(d){if(!d)return mem[k];return new Promise(function(res){try{var q=d.transaction('kv').objectStore('kv').get(k);
+ q.onsuccess=function(){res(q.result);};q.onerror=function(){res(mem[k]);};}catch(e){res(mem[k]);}});});}
+function save(k,v){mem[k]=v;db().then(function(d){if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k);}catch(e){}});}
+
+var tname='',D=null;var G=defaults(),P=null,view='home',team=1,msg='',msgGood=false,armed='',unlocked=false,camFor=null;
+var app=document.getElementById('app');
+/* ---------- sounds: short, soft tones made on the device (no files, works offline) ---------- */
+var AC=null,mute=0,cue='',MUTE=['הכול פועל','בלי קליקים של כפתורים','כבויים'];
+var SFX={click:[[520,0,.04,.035,'triangle']],good:[[660,0,.09,.06],[880,.09,.14,.06]],bad:[[233,0,.12,.05,'triangle'],[185,.11,.18,.05,'triangle']],
+ win:[[784,0,.12,.06],[1047,.1,.12,.06],[1319,.2,.55,.07],[2637,.2,.3,.018],[1568,.2,.4,.02]],
+ treasure:[[523,0,.12,.07],[659,.11,.12,.07],[784,.22,.12,.07],[1047,.33,.14,.07],[784,.47,.1,.06],[1047,.57,.5,.07]],
+ timeup:[[330,0,.22,.06,'triangle'],[247,.24,.4,.06,'triangle']],tick:[[880,0,.05,.045,'triangle']],shutter:[[1500,0,.03,.06,'square'],[820,.045,.05,.05,'square']]};
+function snd(n){cue=n;}
+function bell(){var t=AC.currentTime+.02,dur=3,out=AC.createGain(),trem=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+ out.gain.setValueAtTime(.42,t);out.gain.setValueAtTime(.42,t+dur-.5);out.gain.exponentialRampToValueAtTime(.0001,t+dur);out.connect(AC.destination);
+ trem.gain.value=.5;trem.connect(out);lfo.type='square';lfo.frequency.value=24;lg.gain.value=.5;lfo.connect(lg);lg.connect(trem.gain);lfo.start(t);lfo.stop(t+dur);
+ [[1975,.5,'square'],[2960,.3,'square'],[4180,.2,'triangle'],[988,.25,'triangle']].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain();o.type=f[2];o.frequency.value=f[0];g.gain.value=f[1];o.connect(g);g.connect(trem);o.start(t);o.stop(t+dur);});}
+function play(n){if(mute===2||(mute===1&&n==='click')||!SFX[n])return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(n==='timeup'){bell();return;}
+  var t=AC.currentTime+.01;SFX[n].forEach(function(s){var o=AC.createOscillator(),g=AC.createGain();o.type=s[4]||'sine';o.frequency.value=s[0];
+   g.gain.setValueAtTime(0,t+s[1]);g.gain.linearRampToValueAtTime(s[3],t+s[1]+.012);g.gain.exponentialRampToValueAtTime(.0001,t+s[1]+s[2]);
+   o.connect(g);g.connect(AC.destination);o.start(t+s[1]);o.stop(t+s[1]+s[2]+.03);});}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function saveG(){save('game',G);} function saveP(){save('prog',P);}
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+function left(){return (+G.minutes||0)*60000-(Date.now()-P.t0);}
+function clock(){return P.end?fmt(P.end-P.start):+G.minutes?fmt(left()):fmt(Date.now()-P.start);}
+function nextBonus(){for(var i=0;i<G.bonus.length;i++)if(!(i in P.bonus))return i;return -1;}
+function bonusCard(){if(!G.bonus.length)return '';if(!+G.perSt)return '';var i=nextBonus(),n=P.bAt||0,h='<div class="card"><span class="tape">שאלות בונוס · 5 נקודות לכל תשובה נכונה</span>'+
+  (P.lastB?'<p class="msg'+(P.lastB.ok?' good':'')+'" role="status">'+esc(P.lastB.t)+'</p>':'');
+ if(i<0)return h+'<p class="muted">עניתם על כל שאלות הבונוס.</p></div>';
+ if(n>=+G.perSt)return h+'<p class="muted">סיימתם את שאלות הבונוס של התחנה הזאת. שאלות חדשות מחכות בתחנה הבאה.</p></div>';
+ var b=G.bonus[i],o='';b.opts.forEach(function(x,j){if(x)o+='<button class="opt bq wide" data-a="bonus" data-v="'+j+'">'+esc(x)+'</button>';});
+ var sec=+G.bSec,eb='<p class="eyebrow">שאלה '+(n+1)+' מתוך '+G.perSt+' בתחנה הזאת · יש רק ניסיון אחד</p>';
+ if(sec&&!P.bOpen)return h+eb+'<p>לא חייבים לענות. אבל מהרגע שפותחים שאלה, יש רק '+sec+' שניות. מי שלא מספיק מפסיד אותה.</p><button class="wide" data-a="bopen">פותחים שאלת בונוס</button></div>';
+ if(sec){var r=Math.max(0,sec*1000-(Date.now()-P.bOpen));eb+='<div class="btimer'+(r<=3000?' low':'')+'" id="btimer"><b id="btime">'+Math.ceil(r/1000)+'</b><i><u id="bbar" style="width:'+(r/sec/10)+'%"></u></i></div>';}
+ return h+eb+'<p class="big">'+esc(b.q)+'</p><div class="stack">'+o+'</div></div>';}
+function first(){var s=G.stations[P.order[P.pos]];P.qT=0;return s&&s.q?'q':'go';}
+function total(){var t=P.score;Object.keys(P.shotPts).forEach(function(k){if(P.ok[k]===true)t+=P.shotPts[k];});return t;}
+function waiting(){var t=0;Object.keys(P.shotPts).forEach(function(k){if(P.ok[k]==null)t+=P.shotPts[k];});return t;}
+function reviewCard(){if(!Object.keys(P.shotPts).length)return '';var w=waiting();
+ return '<div class="card"><span class="tape">בדיקת הבמאי</span><p>'+(w?w+' נקודות על שוטים מחכות לבדיקה. ':'כל השוטים נבדקו. ')+'הבמאי עובר על השוטים ומסמן מה מאושר.</p>'+
+  (String(G.pin)?'<label for="cpin">קוד הבמאי<input class="pin" id="cpin" type="password" inputmode="numeric" autocomplete="off"></label>':'')+(view!=='edit'?message():'')+
+  '<button class="wide" data-a="check0">'+(w?'בודקים את השוטים':'בודקים שוב')+'</button></div>';}
+function tmap(){var n=G.stations.length,X=[22,60,80,40],pts=[],i,dAll='',dDone='';
+ for(i=0;i<=n;i++)pts.push([X[i%4],70+i*118]);
+ var H=pts[n][1]+80;
+ for(i=0;i<=n;i++){var seg=i===0?'M'+pts[0][0]+' '+pts[0][1]:'C'+pts[i-1][0]+' '+(pts[i-1][1]+62)+' '+pts[i][0]+' '+(pts[i][1]-62)+' '+pts[i][0]+' '+pts[i][1];
+  dAll+=seg;if(i<=P.pos)dDone+=seg;}
+ var h='<div class="tmap" style="height:'+H+'px"><svg viewBox="0 0 100 '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path d="'+dAll+'" fill="none" stroke="#7a4a1c" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+  '<path d="'+dDone+'" fill="none" stroke="#a3261c" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+ for(i=0;i<=n;i++){var st='left:'+pts[i][0]+'%;top:'+pts[i][1]+'px';
+  if(i===n){h+='<div class="node x" style="'+st+'"><div class="pic">✕</div><span class="nl">האוצר</span></div>';continue;}
+  var si=P.order[i],s=G.stations[si];
+  if(i<P.pos)h+='<div class="node done" style="'+st+'"><div class="pic">'+(P.shots[si]?'<img alt="השוט שלכם בסצנה '+(i+1)+'" src="'+P.shots[si]+'">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC.flag+'"/></svg>')+'</div><span class="nt">'+(s.type==='mission'?'OK':s.shot)+'</span></div>';
+  else if(i===P.pos)h+='<div class="node now" style="'+st+'"><div class="pic">אתם<br>כאן</div><span class="nt">'+(i+1)+'/'+n+'</span></div>';
+  else h+='<div class="node" style="'+st+'"><div class="pic">?</div><span class="nt">'+(i+1)+'/'+n+'</span></div>';}
+ return h+'</div>';}
+function leftTxt(){var r=G.stations.length-P.pos;return r<=0?'כל התחנות מאחוריכם. האוצר מחכה!':r===1?'נשארה תחנה אחת עד האוצר':'נשארו '+r+' תחנות עד האוצר';}
+function cur(){return P.order[P.pos];}
+function norm(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
+/* one-time approval code: the director's own device turns the shot number into a code, so the pupils never see the teacher PIN */
+function resp(c){var s=String(G.pin)+'#'+c,x=7;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))%1000003;return('00'+x%1000).slice(-3);}
+function timeUp(){if(!P||P.end||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
+function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
+
+/* ---------- views ---------- */
+function muteBtn(){return '<button class="ghost" data-a="mute">צלילים: '+MUTE[mute]+'</button>';}
+function slate(){var n=G.stations.length,last=P.pos>=n,strip='';
+ for(var i=0;i<n;i++)strip+='<i class="'+(i<P.pos?'on':i===P.pos?'now':'')+'"></i>';
+ return '<div class="slate">'+
+  '<div class="cell"><div class="k">סצנה</div><div class="v">'+(last?'END':(P.pos+1)+'/'+n)+'</div></div>'+
+  '<div class="cell"><div class="k">ניקוד</div><div class="v">'+P.score+'</div></div>'+
+  '<div class="cell"><div class="k'+(P.end?'':' live')+'">'+(P.end||!+G.minutes?'זמן':'נותר')+'</div><div class="v'+(!P.end&&+G.minutes&&left()<300000?' low':'')+'" id="clock">'+clock()+'</div></div>'+
+  '</div><div class="strip" aria-label="התקדמות">'+strip+'</div>';}
+function message(){return msg?'<p class="msg'+(msgGood?' good':'')+'" role="status">'+esc(msg)+'</p>':'';}
+function clueCard(i,label){var c=G.clues[i]||{};return '<div class="clue">'+(label?'<span class="eyebrow">'+label+'</span>':'')+
+  (c.img?'<div class="vf fit"><img alt="תמונת רמז לאוצר" src="'+c.img+'"></div>':'')+(c.text||!c.img?'<p class="big">'+esc(c.text||'(הרמז הזה עדיין ריק)')+'</p>':'')+'</div>';}
+
+var V={};
+V.home=function(){var lad='';
+ Object.keys(SH).forEach(function(k){lad+='<figure>'+fig(k)+'<figcaption>'+SH[k].n+'</figcaption></figure>';});
+ var resume=P&&!P.end,w=String(G.title).split(' ');
+ return '<div class="stack" style="padding-block:14px 4px"><div class="stripes"></div>'+(w.length>1?'<h1><span>'+esc(w[0])+'</span><b>'+esc(w.slice(1).join(' '))+'</b></h1>':'<h1 class="solo">'+esc(w[0])+'</h1>')+
+  '<p class="big" style="text-align:center">תסתכלו טוב. האוצר מסתתר בפריים.</p></div>'+
+  '<div class="card"><span class="tape">איך משחקים</span><p>בכל סצנה עונים קודם על שאלת קולנוע. אחריה נפתח רמז למקום בבית הספר. מגיעים לשם, ומצלמים שוט בגודל שביקשו מכם. כל שוט פותח רמז נוסף למקום שבו מוחבא האוצר. בסוף הבמאי בודק את השוטים, ורק שוט מאושר מקבל נקודות.</p>'+
+  '<p class="muted">ניקוד: הגעתם למקום 10 · שאלה נכונה בניסיון ראשון 10 · שוט שהבמאי אישר 20 (ועוד 5 אם הצליח בטייק הראשון) · שאלת בונוס 5 · מציאת האוצר 50 · כל דקה שנשארה בשעון 1.</p></div>'+
+  '<div class="card"><span class="tape">ששת גדלי השוט</span><p class="muted">אותה דמות, אותו מקום. רק המרחק מהמצלמה משתנה.</p><div class="ladder">'+lad+'</div></div>'+
+  '<div class="card"><span class="tape">מתחילים</span>'+
+  '<label for="tname">איך קוראים לצוות שלכם? (לא חובה)<input type="text" id="tname" maxlength="24" autocomplete="off" value="'+esc(tname)+'"></label>'+
+  (G.timePick==='team'?'<span class="tape">כמה זמן משחקים?</span><div class="row">'+[10,15,20,30,45,60].map(function(m){return '<button data-a="mins" data-v="'+m+'" class="'+(+G.minutes===m?'sel':'')+'" aria-pressed="'+(+G.minutes===m)+'">'+m+' דק׳</button>';}).join('')+'</div>'
+    :'<p class="muted">זמן המשחק: '+(+G.minutes?G.minutes+' דקות':'בלי הגבלה')+'. רק הבמאי משנה אותו.</p>')+
+  '<button class="primary wide" data-a="start">'+(resume&&armed==='start'?'לחצו שוב: המשחק הקודם יימחק':'התחלה')+'</button>'+
+  '<button class="wide" data-a="demo">ניסיון של 30 שניות (הדגמה)</button>'+
+  (resume?'<button class="wide" data-a="resume">חוזרים למשחק שהתחלנו</button><p class="muted small">בטאבלט הזה יש משחק שלא הסתיים. "התחלה" מתחילה משחק חדש ומוחקת אותו.</p>':'')+'</div>'+
+  '<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="gate">מצב מורה</button></div>';};
+
+V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
+ if(st==='go')h+='<div class="card"><span class="tape">'+(s.type==='mission'?'את מי מחפשים?':'לאן הולכים?')+'</span>'+(s.img?'<div class="vf fit"><img alt="תמונת רמז" src="'+s.img+'"></div>':'')+'<p class="big">'+esc(s.clue)+'</p>'+
+   '<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. כשתגיעו, תקבלו משימת צילום.</p>'+message()+'<button class="primary wide" data-a="arrive">'+(s.type==='mission'?'מצאנו':'הגענו למקום')+'</button></div>';
+ else if(st==='q'&&P.qT&&P.qT>Date.now())h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="big" style="text-align:center">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p>'+
+   '<div class="score" id="qcount">'+Math.ceil((P.qT-Date.now())/1000)+'</div><p class="shutlbl">מוכנים?</p></div>';
+ else if(st==='q'){var o='';s.opts.forEach(function(x,i){if(x)o+='<button class="opt wide'+(P.bad&&P.bad.indexOf(i)>=0?' bad':'')+'" data-a="ans" data-v="'+i+'">'+esc(x)+'</button>';});
+   h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="muted">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p><p class="big">'+esc(s.q)+'</p><div class="stack">'+o+'</div>'+message()+'</div>';}
+ else if(st==='shoot'&&s.type==='mission')h+='<div class="card"><span class="tape">משימה · 20 נקודות</span><p class="big">'+esc(s.task)+'</p>'+
+   '<label for="mcode">קוד ההצלחה (מקליד רק מי שנמצא בתחנה)<input class="pin" id="mcode" type="password" autocomplete="off"></label>'+message()+
+   '<div class="row"><button class="ok" data-a="mdone">הצלחנו!</button><button class="cut" data-a="mskip">'+(armed==='mskip'?'לחצו שוב: ממשיכים בלי נקודות':'לא הצליח לנו')+'</button></div></div>';
+ else if(st==='shoot')h+='<div class="card"><span class="tape">משימת צילום</span><h2>'+SH[s.shot].n+'</h2><p class="big">'+esc(s.task)+'</p>'+
+   (P.hint?fig(s.shot)+'<p class="muted">'+SH[s.shot].d+'</p>':'<button class="ghost" data-a="hint">תזכירו לי מה זה '+SH[s.shot].n+'</button>')+
+   '<button class="shutter" data-a="cam" aria-label="מצלמים"><span></span></button><p class="shutlbl">מצלמים</p>'+message()+'</div>';
+ else if(st==='review'){h+='<div class="card"><span class="tape">בדיקת שוט</span>'+
+   '<div class="two"><div class="stack"><span class="eyebrow">השוט שלכם</span><div class="vf"><img alt="השוט שצילמתם" src="'+P.pending+'"><span class="tag take">TAKE '+P.takes+'</span></div></div>'+
+   '<div class="stack"><span class="eyebrow">'+SH[s.shot].n+' נראה כך</span>'+fig(s.shot)+'</div></div>'+
+   '<p>'+esc(s.task)+'</p><p class="muted">'+SH[s.shot].d+'</p>';
+   h+='<p class="big">בדקו בעצמכם: האם גודל השוט שלכם זהה לציור?</p><div class="row"><button class="ok" data-a="approve">כן, השוט תואם</button><button class="cut" data-a="retake">לא. מצלמים שוב</button></div>'+
+     '<p class="muted small">השוט נשמר. בסוף המשחק הבמאי עובר על כל השוטים, ורק שוט שהוא מאשר מקבל נקודות.</p>';
+   h+='</div>';}
+ else if(st==='reward'){var lastOne=P.pos+1>=G.stations.length;
+   h+='<div class="card win"><span class="tape">חתיכת מפה '+(P.pos+1)+' מתוך '+G.stations.length+'</span><p class="msg good">'+esc(P.gain||'')+'</p>'+clueCard(P.pos,'רמז לאוצר')+
+   '<button class="primary wide" data-a="next">'+(lastOne?'יוצאים לחפש את האוצר':'לסצנה הבאה')+'</button></div>';}
+ if(st!=='review')h+=bonusCard();
+ if(st!=='reward'&&st!=='review')h+='<button class="wide" data-a="clues">המפה שלנו · '+leftTxt()+'</button>';
+ return h+'<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="home">למסך הפתיחה</button></div>';};
+
+V.timeup=function(){return slate()+'<div class="card"><span class="tape">קאט!</span><h2>הזמן נגמר</h2>'+
+  '<p class="big">עצרו וחזרו אל הבמאי. רק הוא יכול לתת לכם זמן נוסף.</p>'+
+  '<label for="tpin">קוד הבמאי<input class="pin" id="tpin" type="password" inputmode="numeric" autocomplete="off"></label>'+message()+
+  '<button class="primary wide" data-a="moretime">מאפסים את הטיימר וממשיכים</button></div>'+reviewCard()+(P.pos>0?'<div class="card">'+Array.apply(0,Array(P.pos)).map(function(_,i){return clueCard(i,'רמז '+(i+1));}).join('')+'</div>':'');};
+V.demo=function(){var r=Math.max(0,30000-(Date.now()-D.t0)),h='<div class="slate" style="grid-template-columns:repeat(2,1fr)"><div class="cell"><div class="k">מצב</div><div class="v" style="direction:rtl">ניסיון</div></div>'+
+  '<div class="cell"><div class="k'+(D.stage==='end'||D.stage==='reward'?'':' live')+'">נותר</div><div class="v'+(r<10000?' low':'')+'" id="dclock">'+fmt(D.stage==='reward'?D.left:r)+'</div></div></div>';
+ if(D.stage==='end')return h+'<div class="card"><span class="tape">קאט!</span><h2>הזמן נגמר</h2><p class="big">ככה זה נשמע ונראה כשהזמן נגמר במשחק האמיתי. שם רק הבמאי יכול לתת זמן נוסף.</p><button class="primary wide" data-a="home">חזרה למסך הפתיחה</button></div>';
+ if(D.stage==='shoot')return h+'<div class="card"><span class="tape">משימת צילום לדוגמה</span><h2>'+SH.CU.n+'</h2><p class="big">צלמו פנים של חבר צוות, כך שהן ממלאות את הפריים.</p>'+fig('CU')+'<p class="muted">'+SH.CU.d+'</p>'+
+   '<button class="shutter" data-a="dcam" aria-label="מצלמים"><span></span></button><p class="shutlbl">מצלמים</p>'+message()+'</div><button class="ghost" data-a="home">יציאה מהניסיון</button>';
+ if(D.stage==='review')return h+'<div class="card"><span class="tape">בדיקת שוט</span><div class="two"><div class="stack"><span class="eyebrow">השוט שלכם</span><div class="vf"><img alt="השוט שצילמתם" src="'+D.img+'"><span class="tag take">TAKE '+D.takes+'</span></div></div>'+
+   '<div class="stack"><span class="eyebrow">'+SH.CU.n+' נראה כך</span>'+fig('CU')+'</div></div><p class="big">האם גודל השוט שלכם זהה לציור?</p>'+
+   '<div class="row"><button class="ok" data-a="dok">כן, השוט תואם</button><button class="cut" data-a="dretake">לא. מצלמים שוב</button></div>'+
+   '<p class="muted small">במשחק האמיתי השוט נשמר, והבמאי בודק את כל השוטים בסוף.</p></div>';
+ return h+'<div class="card win"><span class="tape">כך נראה רמז לאוצר</span><div class="clue"><span class="eyebrow">רמז לדוגמה</span><p class="big">האוצר נוגע במשהו חום ומחוספס.</p></div>'+
+   '<p>במשחק האמיתי כל שוט מאושר נותן לכם רמז כזה, ונקודות. מי שאוסף את כל הרמזים מוצא את האוצר.</p><button class="primary wide" data-a="home">הבנו, חזרה למסך הפתיחה</button></div>';};
+V.check=function(){var h='<div class="row" style="justify-content:space-between"><h2>בדיקת הבמאי</h2><button class="primary" data-a="resume">סיימתי</button></div>'+
+  '<div class="stats" style="grid-template-columns:1fr 1fr"><div><b>'+total()+'</b>ניקוד כרגע</div><div><b>'+waiting()+'</b>מחכות לבדיקה</div></div>';
+ P.order.forEach(function(si,i){if(!P.shots[si])return;var s=G.stations[si],k=P.ok[si];
+  h+='<div class="card"><span class="tape">סצנה '+(i+1)+' · '+SH[s.shot].n+'</span><div class="two"><div class="stack"><span class="eyebrow">השוט של הצוות</span><div class="vf"><img alt="שוט של הצוות" src="'+P.shots[si]+'"></div></div>'+
+   '<div class="stack"><span class="eyebrow">'+SH[s.shot].n+' נראה כך</span>'+fig(s.shot)+'</div></div><p>'+esc(s.task)+'</p>'+
+   '<div class="row"><button class="'+(k===true?'ok':'')+'" data-a="mark" data-v="'+si+':1" aria-pressed="'+(k===true)+'">✓ מאושר, '+P.shotPts[si]+' נקודות</button>'+
+   '<button class="'+(k===false?'cut':'')+'" data-a="mark" data-v="'+si+':0" aria-pressed="'+(k===false)+'">✗ לא מאושר</button></div></div>';});
+ return h+'<button class="primary wide" data-a="resume">סיימתי לבדוק</button>';};
+V.clues=function(){var h=slate()+'<div class="card"><span class="tape">המפה שלנו</span><h2>'+leftTxt()+'</h2><p class="muted">בכל תחנה שעברתם מופיע השוט שצילמתם שם, עם גודל השוט.</p>'+tmap()+'</div>'+
+  '<button class="primary wide" data-a="resume">חזרה לסצנה</button>';
+ if(P.pos>0){h+='<div class="card"><span class="tape">הרמזים לאוצר שאספנו</span>';for(var i=0;i<P.pos;i++)h+=clueCard(i,'רמז '+(i+1));h+='</div><button class="wide" data-a="resume">חזרה לסצנה</button>';}
+ return h;};
+
+V.hunt=function(){var h=slate()+'<div class="card"><span class="tape">הסצנה האחרונה</span><h2>מצאו את האוצר</h2>'+
+  '<p>יש לכם את כל הרמזים, מהפרט הקטן ביותר ועד התמונה הרחבה. על האוצר כתובה מילת קוד.</p>'+
+  '<label for="code">מילת הקוד שעל האוצר<input id="code" type="text" autocomplete="off"></label>'+message()+
+  '<button class="primary wide" data-a="code">מצאנו!</button></div><div class="card">';
+ for(var i=0;i<G.clues.length;i++)h+=clueCard(i,'רמז '+(i+1));
+ return h+'</div><div class="card"><span class="tape">המפה שלנו</span>'+tmap()+'</div>'+bonusCard()+'<button class="ghost" data-a="home">למסך הפתיחה</button>';};
+
+V.done=function(){var sh='';P.order.forEach(function(si,i){if(P.shots[si])sh+='<figure><div class="vf"><img alt="" src="'+P.shots[si]+'"></div><figcaption>סצנה '+(i+1)+' · '+SH[G.stations[si].shot].n+'</figcaption></figure>';});
+ return slate()+'<div class="card win"><span class="tape">זה ראפ!</span><h2>'+(P.name?esc(P.name)+': מצאתם את האוצר':'מצאתם את האוצר')+'</h2><div class="score">'+total()+'</div><p class="shutlbl">נקודות'+(waiting()?', ועוד '+waiting()+' מחכות לבדיקת הבמאי.':'. הבמאי בדק את השוטים.')+'</p>'+
+  '<div class="stats"><div><b>'+fmt(P.end-P.start)+'</b>זמן</div><div><b>'+P.takesAll+'</b>טייקים</div><div><b>'+Object.keys(P.bonus).filter(function(k){return P.bonus[k];}).length+'/'+G.bonus.length+'</b>שאלות בונוס</div></div></div>'+
+  '<div class="card"><h2>דף הקונטקטים שלכם</h2><p class="muted">כל השוטים שצילמתם בדרך, לפי הסדר. יחד הם מספרים את המסע.</p><div class="sheet">'+sh+'</div></div>'+reviewCard()+
+  '<button class="ghost" data-a="home">למסך הפתיחה</button>';};
+
+V.gate=function(){return '<div class="card"><h2>מצב מורה</h2><label for="gpin">קוד מורה<input class="pin" id="gpin" type="password" inputmode="numeric" autocomplete="off"></label>'+
+  '<p class="muted small">הקוד ההתחלתי הוא 1234. אפשר לשנות אותו בפנים.</p>'+message()+
+  '<div class="row"><button class="primary" data-a="enter">כניסה</button><button class="ghost" data-a="home">חזרה</button></div></div>';};
+
+V.edit=function(){var h='<div class="row" style="justify-content:space-between"><h2>הגדרות המשחק</h2><button class="primary" data-a="home">סיימתי</button></div>'+
+ '<div class="card"><label>שם המשחק<input type="text" id="e-title" data-f="title" value="'+esc(G.title)+'"></label>'+
+ '<div class="two"><label>קוד מורה<input type="text" id="e-pin" data-f="pin" inputmode="numeric" value="'+esc(G.pin)+'"></label>'+
+ '<label>מילת הקוד שעל האוצר<input type="text" id="e-code" data-f="code" value="'+esc(G.code)+'"></label></div>'+
+ '<div class="two"><label>זמן המשחק בדקות (0 = בלי הגבלה)<input type="text" id="e-min" data-f="minutes" data-n="1" inputmode="numeric" value="'+esc(G.minutes)+'"></label>'+
+ '<div class="stack" style="justify-content:flex-end"><button data-a="resett">איפוס הטיימר בטאבלט הזה</button></div></div>'+(view==='edit'&&msg?message():'')+
+ '<label>מי קובע את זמן המשחק?<select id="e-tp" data-f="timePick"><option value="team"'+(G.timePick==='team'?' selected':'')+'>גם הצוות, במסך הפתיחה</option><option value="teacher"'+(G.timePick==='teacher'?' selected':'')+'>רק אני, כאן במצב מורה</option></select></label>'+
+ '<p class="muted small">קוד המורה משמש לשלושה דברים בלבד: כניסה למצב מורה, בדיקת השוטים בסוף המשחק ואיפוס הטיימר.</p></div>'+
+ '<p class="muted">כל טאבלט מערבב את סדר התחנות בעצמו, כך שהצוותים לא הולכים זה אחרי זה. רמזי האוצר נחשפים תמיד באותו סדר, מהקרוב אל הרחב.</p>';
+ G.stations.forEach(function(s,i){var p='stations.'+i+'.',so='',ao='';
+  Object.keys(SH).forEach(function(k){so+='<option value="'+k+'"'+(s.shot===k?' selected':'')+'>'+SH[k].n+'</option>';});
+  for(var j=0;j<3;j++)ao+='<option value="'+j+'"'+(s.ans===j?' selected':'')+'>תשובה '+(j+1)+'</option>';
+  h+='<fieldset><legend>תחנה '+(i+1)+'</legend>'+
+  '<div class="two"><label>סוג התחנה<select id="s'+i+'y" data-f="'+p+'type"><option value="shot"'+(s.type!=='mission'?' selected':'')+'>צילום שוט</option><option value="mission"'+(s.type==='mission'?' selected':'')+'>משימה אצל אדם (למשל מורה)</option></select></label>'+
+  '<label>קוד הצלחה (רק לתחנת משימה)<input type="text" id="s'+i+'m" data-f="'+p+'mcode" value="'+esc(s.mcode||'')+'"></label></div>'+
+  '<div class="two"><label>המקום או האדם (רק אתם רואים)<input type="text" id="s'+i+'w" data-f="'+p+'where" value="'+esc(s.where)+'"></label>'+
+  '<label>גודל השוט (רק לתחנת צילום)<select id="s'+i+'s" data-f="'+p+'shot">'+so+'</select></label></div>'+
+  '<label>רמז למקום או לאדם<textarea id="s'+i+'c" data-f="'+p+'clue">'+esc(s.clue)+'</textarea></label>'+
+  (s.img?'<div class="vf fit"><img alt="" src="'+s.img+'"></div>':'')+
+  '<div class="row"><span class="eyebrow">תמונה לרמז (למשל צילום של המורה):</span><button class="ghost" data-a="stcam" data-v="'+i+'">מצלמים עכשיו</button><button class="ghost" data-a="stpick" data-v="'+i+'">בוחרים מהגלריה</button>'+(s.img?'<button class="ghost" data-a="stdel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div>'+
+  '<label>המשימה (צילום, או מה עושים אצל האדם)<textarea id="s'+i+'t" data-f="'+p+'task">'+esc(s.task)+'</textarea></label>'+
+  '<label>שאלת קולנוע (ריק = בלי שאלה)<input type="text" id="s'+i+'q" data-f="'+p+'q" value="'+esc(s.q)+'"></label>'+
+  '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="s'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="'+p+'opts.'+j+'" value="'+esc(s.opts[j])+'">';}).join('')+'</div>'+
+  '<label>התשובה הנכונה<select id="s'+i+'a" data-f="'+p+'ans" data-n="1">'+ao+'</select></label>'+
+  (G.stations.length>1?'<button class="ghost" data-a="delst" data-v="'+i+'">'+(armed==='del'+i?'לחצו שוב למחיקה':'מחיקת התחנה')+'</button>':'')+'</fieldset>';});
+ h+='<button data-a="addst">הוספת תחנה</button><h2>רמזי האוצר</h2><p class="msg">המשפטים שכתובים כאן עכשיו הם דוגמה שהמצאתי. המשחק לא יודע איפה האוצר שלכם: החליפו כל רמז בתמונה או במשפט משלכם.</p>'+
+ '<p class="muted">כל שוט מאושר חושף את הרמז הבא, לפי הסדר. כל רמז יכול להיות טקסט, תמונה, או שניהם. אם בחרתם בתמונות, התחילו מהקרוב ביותר וסיימו ברחב ביותר.</p>';
+ G.clues.forEach(function(c,i){h+='<fieldset><legend>רמז '+(i+1)+'</legend>'+(c.img?'<div class="vf fit"><img alt="" src="'+c.img+'"></div>':'')+
+  '<label>טקסט הרמז (אפשר טקסט בלבד, תמונה בלבד, או שניהם)<textarea id="c'+i+'t" data-f="clues.'+i+'.text">'+esc(c.text)+'</textarea></label>'+
+  '<div class="row"><button data-a="cluecam" data-v="'+i+'">מצלמים עכשיו</button><button data-a="cluepick" data-v="'+i+'">בוחרים מהגלריה</button>'+(c.img?'<button class="ghost" data-a="cluedel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div></fieldset>';});
+ h+='<h2>שאלות בונוס</h2><p class="muted">בכל תחנה נפתחות כמה שאלות מהרשימה, לפי הסדר, ויש ניסיון אחד לכל שאלה. אם השאלות ברשימה נגמרות, בתחנות האחרונות לא יופיע בונוס.</p>'+
+ '<label>כמה שאלות בונוס בכל תחנה (0 = בלי בונוס)<input type="text" id="e-per" data-f="perSt" data-n="1" inputmode="numeric" value="'+esc(G.perSt)+'" style="max-width:120px"></label>'+
+ '<label>כמה שניות יש לכל שאלת בונוס (0 = בלי שעון)<input type="text" id="e-bsec" data-f="bSec" data-n="1" inputmode="numeric" value="'+esc(G.bSec)+'" style="max-width:120px"></label>';
+ G.bonus.forEach(function(b,i){var ao='';for(var j=0;j<3;j++)ao+='<option value="'+j+'"'+(b.ans===j?' selected':'')+'>תשובה '+(j+1)+'</option>';
+  h+='<fieldset><legend>בונוס '+(i+1)+'</legend><label>השאלה<input type="text" id="b'+i+'q" data-f="bonus.'+i+'.q" value="'+esc(b.q)+'"></label>'+
+  '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="b'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="bonus.'+i+'.opts.'+j+'" value="'+esc(b.opts[j])+'">';}).join('')+'</div>'+
+  '<label>התשובה הנכונה<select id="b'+i+'a" data-f="bonus.'+i+'.ans" data-n="1">'+ao+'</select></label>'+
+  '<button class="ghost" data-a="delbq" data-v="'+i+'">'+(armed==='bq'+i?'לחצו שוב למחיקה':'מחיקת השאלה')+'</button></fieldset>';});
+ h+='<button data-a="addbq">הוספת שאלת בונוס</button>';
+ h+='<div class="card"><h2>העברה לטאבלטים אחרים</h2><p class="muted">שמרו את המשחק כקובץ אחד (כולל התמונות), העבירו אותו לטאבלט אחר וטענו אותו שם.</p>'+
+ '<div class="row"><button data-a="exp">שמירת המשחק כקובץ</button><button data-a="imp">טעינת משחק מקובץ</button></div>'+message()+'</div>'+
+ '<div class="card"><h2>איפוס</h2><div class="row"><button class="cut" data-a="resetp">'+(armed==='resetp'?'לחצו שוב לאישור':'מחיקת ההתקדמות בטאבלט הזה')+'</button>'+
+ '<button class="cut" data-a="resetg">'+(armed==='resetg'?'לחצו שוב לאישור':'חזרה למשחק הדוגמה')+'</button></div></div>';
+ return h;};
+
+var IC={clap:'M3 9h18v11H3zM3 9l2-4h16l-2 4M8 5l-2 4M13 5l-2 4M18 5l-2 4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
+ frame:'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0',clock:'M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l3 2M10 2h4',
+ q:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.500 9.500a2.600 2.600 0 1 1 4 2.200c-1 .6-1.500 1.100-1.500 2.100M12 17h.01',
+ pin:'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM9.500 10a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',
+ cam:'M3 8h4l2-3h6l2 3h4v11H3zM8.500 13a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0',check:'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M8 12l3 3 5-6',
+ x:'M3 20c2-5 6-3 8-7M14 4l6 6M20 4l-6 6',star:'M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z',
+ bell:'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',cup:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8',flag:'M5 21V4h11l-2 4 2 4H5'};
+var ICMAP=[['מתחילים','clap'],['איך משחקים','map'],['גדלי השוט','frame'],['כמה זמן','clock'],['שאלת קולנוע','q'],['לאן הולכים','pin'],['את מי מחפשים','pin'],
+ ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['המפה שלנו','map'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
+function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
+ e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
+function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v31</footer>';icons();if(!keep)window.scrollTo(0,0);}
+function go(v){view=v;msg='';armed='';render();}
+function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return false;}
+
+/* ---------- actions ---------- */
+var A={
+ start:function(){if(P&&!P.end&&!arm('start'))return;var n=G.stations.length,o=[];for(var i=0;i<n;i++)o.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}
+  P={name:tname.trim(),start:Date.now(),t0:Date.now(),score:0,bonus:{},shotPts:{},ok:{},order:o,pos:0,stage:'go',takes:0,takesAll:0,wrong:0,shots:{},bad:[]};P.stage=first();saveP();go('play');},
+ resume:function(){msg='';go(P.end?'done':timeUp()?'timeup':P.pos>=G.stations.length?'hunt':'play');},
+ home:function(){unlocked=false;go('home');},
+ arrive:function(){P.score+=10;P.stage='shoot';saveP();go('play');msg='הגעתם! קיבלתם 10 נקודות.';msgGood=true;render();snd('good');},
+ ans:function(v){var s=G.stations[cur()];if(+v===s.ans){var g=P.bad.length===0?10:P.bad.length===1?5:0;P.score+=g;snd('good');P.stage='go';P.bad=[];P.lastB=null;saveP();go('play');msg='נכון מאוד!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();}
+  else{snd('bad');P.wrong++;P.bad.push(+v);saveP();msg='לא מדויק. נסו שוב.';msgGood=false;render(true);}},
+ hint:function(){P.hint=true;saveP();render(true);},
+ cam:function(){openCam('shot',G.stations[cur()].shot);},
+ retake:function(){P.checked=false;P.pending='';P.stage='shoot';saveP();go('play');},
+ approve:function(){
+  snd('win');var g=20+(P.takes===1?5:0);P.shotPts[cur()]=g;delete P.ok[cur()];P.gain='השוט נשמר. '+g+' נקודות מחכות לבדיקת הבמאי בסוף.';P.lastB=null;P.shots[cur()]=P.pending;P.pending='';P.checked=false;P.stage='reward';saveP();go('play');},
+ next:function(){P.bAt=0;P.pos++;P.takes=0;P.hint=false;P.stage=P.pos>=G.stations.length?'go':first();saveP();go(P.pos>=G.stations.length?'hunt':'play');},
+ clues:function(){go('clues');},
+ check0:function(){var e=document.getElementById('cpin');if(String(G.pin)&&(!e||e.value.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק הבמאי בודק את השוטים.';msgGood=false;render(true);return;}go('check');},
+ mark:function(v){var a=v.split(':');P.ok[a[0]]=a[1]==='1';saveP();snd(a[1]==='1'?'good':'click');render(true);},
+ demo:function(){D={t0:Date.now(),stage:'shoot',takes:0};go('demo');},
+ dcam:function(){openCam('demo','CU');},
+ dretake:function(){D.stage='shoot';go('demo');},
+ dok:function(){D.left=Math.max(0,30000-(Date.now()-D.t0));D.stage='reward';snd('win');go('demo');},
+ mins:function(v){G.minutes=+v;armed='';saveG();render(true);},
+ mdone:function(){var s=G.stations[cur()],p=document.getElementById('mcode').value;if(!norm(p)||(norm(p)!==norm(s.mcode)&&p.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק מי שנמצא בתחנה מאשר את המשימה.';msgGood=false;render(true);return;}
+  snd('win');P.score+=20;P.gain='המשימה הצליחה! קיבלתם 20 נקודות.';P.lastB=null;P.stage='reward';saveP();go('play');},
+ mskip:function(){if(!arm('mskip'))return;P.gain='הפעם בלי נקודות, אבל הרמז שלכם.';P.lastB=null;P.stage='reward';saveP();go('play');},
+ stcam:function(v){openCam({st:+v},'');},
+ stpick:function(v){camFor={st:+v};document.getElementById('pick').click();},
+ stdel:function(v){G.stations[+v].img='';saveG();render(true);},
+ mute:function(){mute=(mute+1)%3;save('mute',mute);render(true);},
+ bopen:function(){P.bOpen=Date.now();P.lastB=null;lastTick=Math.min(5,Math.ceil(+G.bSec));saveP();render(true);snd('tick');},
+ bonus:function(v){var i=nextBonus();if(i<0)return;var b=G.bonus[i],late=v==='t',ok=!late&&+v===b.ans;P.bonus[i]=ok;P.bOpen=0;P.bAt=(P.bAt||0)+1;snd(ok?'good':'bad');if(ok)P.score+=5;
+  P.lastB={ok:ok,t:ok?'נכון! קיבלתם 5 נקודות.':(late?'נגמר הזמן! ':'לא נכון. ')+'התשובה הנכונה: '+b.opts[b.ans]};saveP();if(view==='play'||view==='hunt')render(true);},
+ addbq:function(){G.bonus.push({q:'',opts:['','',''],ans:0});saveG();render(true);},
+ delbq:function(v){if(!arm('bq'+v))return;G.bonus.splice(+v,1);saveG();render(true);},
+ moretime:function(){var p=document.getElementById('tpin').value.trim();if(p!==String(G.pin)){snd('bad');msg='קוד שגוי. רק הבמאי מאפס את הטיימר.';msgGood=false;render(true);return;}
+  P.t0=Date.now();P.chal2=0;saveP();A.resume();snd('good');},
+ resett:function(){if(P&&!P.end){P.t0=Date.now();P.chal2=0;saveP();msg='הטיימר אופס. לצוות יש שוב '+(+G.minutes)+' דקות.';}else msg='אין משחק פעיל בטאבלט הזה.';msgGood=true;render(true);},
+ code:function(){if(norm(document.getElementById('code').value)===norm(G.code)){P.score+=50+(+G.minutes?Math.max(0,Math.floor(left()/60000)):0);P.end=Date.now();saveP();go('done');snd('treasure');}
+  else{snd('bad');msg='זו לא מילת הקוד. המשיכו לחפש!';msgGood=false;render(true);}},
+ gate:function(){go('gate');},
+ enter:function(){if(document.getElementById('gpin').value===String(G.pin)){unlocked=true;go('edit');}else{snd('bad');msg='קוד שגוי.';render(true);}},
+ addst:function(){G.stations.push({clue:'',where:'',q:'',opts:['','',''],ans:0,shot:'MS',task:'',type:'shot',mcode:'',img:''});syncClues();saveG();render(true);},
+ delst:function(v){if(!arm('del'+v))return;G.stations.splice(+v,1);syncClues();saveG();render(true);},
+ cluecam:function(v){openCam({clue:+v},'');},
+ cluepick:function(v){camFor={clue:+v};document.getElementById('pick').click();},
+ cluedel:function(v){G.clues[+v].img='';saveG();render(true);},
+ exp:function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='frame-adventure.json';document.body.appendChild(a);a.click();a.remove();msg='הקובץ נשמר בהורדות.';msgGood=true;}catch(e){msg='השמירה נכשלה בדפדפן הזה.';msgGood=false;}render(true);},
+ imp:function(){document.getElementById('imp').click();},
+ resetp:function(){if(!arm('resetp'))return;P=null;save('prog',null);msg='ההתקדמות נמחקה.';msgGood=true;render(true);},
+ resetg:function(){if(!arm('resetg'))return;G=defaults();saveG();render(true);}
+};
+app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+ if(a!==armed.replace(/\d+$/,'')&&['start','delst','delbq','resetp','resetg','mskip'].indexOf(a)<0)armed='';msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
+app.addEventListener('input',function(e){if(e.target.id==='tname'){tname=e.target.value;return;}
+ var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!unlocked)return;
+ var parts=f.split('.'),o=G;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];
+ o[parts[parts.length-1]]=e.target.getAttribute('data-n')?(+e.target.value||0):e.target.value;saveG();});
+app.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+ var m={cpin:'check0',gpin:'enter',code:'code',tpin:'moretime',mcode:'mdone'}[e.target.id];if(m){e.preventDefault();cue='';A[m]();play(cue);}});
+
+/* ---------- photos: shrink before storing so the tablet does not fill up ---------- */
+function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+  var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};im.onerror=function(){cb('');};im.src=r.result;};
+ r.onerror=function(){cb('');};r.readAsDataURL(file);}
+var camS=null,facing='environment';
+function $(i){return document.getElementById(i);}
+function camStop(){if(camS){camS.getTracks().forEach(function(t){t.stop();});camS=null;}$('camv').srcObject=null;}
+function camClose(){camStop();$('camui').hidden=true;}
+function camStart(){camStop();navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}}).then(function(s){
+  if($('camui').hidden){s.getTracks().forEach(function(t){t.stop();});return;}camS=s;$('camv').srcObject=s;var pr=$('camv').play();if(pr&&pr.catch)pr.catch(function(){});
+ }).catch(function(e){camFail(e&&e.name||'Error');});}
+function camFail(code){var T={
+  NoHttps:['המצלמה החיה עובדת רק בכתובת מאובטחת.','פתחו את המשחק בכתובת שמתחילה ב-https.'],
+  NoApi:['הדפדפן הזה לא יכול לפתוח מצלמה חיה.','זה קורה בדפדפן פנימי של אפליקציה, או בקישור הניסיון של Claude. פתחו את כתובת המשחק ישירות ב-Chrome או ב-Safari.'],
+  NotAllowedError:['לא אושרה למשחק גישה למצלמה.','לחצו על סמל המנעול ליד כתובת האתר, אשרו "מצלמה", ואז "מנסים שוב". אם לא הופיעה אצלכם שאלה בכלל, הדפדפן הזה חוסם מצלמה: פתחו את המשחק ב-Chrome או ב-Safari.'],
+  NotFoundError:['לא נמצאה מצלמה במכשיר הזה.',''],
+  NotReadableError:['המצלמה תפוסה על ידי אפליקציה אחרת.','סגרו אפליקציות אחרות שמשתמשות במצלמה ונסו שוב.']}[code]||['המצלמה לא נפתחה.',''];
+ $('cammsg').textContent=T[0];$('camhelp').textContent=T[1];$('camcode').textContent='code: '+code;$('camretry').hidden=code==='NoHttps'||code==='NoApi';
+ $('camfail').hidden=false;$('camshoot').hidden=true;$('camflip').hidden=true;}
+function camTry(){$('camfail').hidden=true;$('camshoot').hidden=false;$('camflip').hidden=false;
+ if(window.isSecureContext===false&&location.protocol!=='file:'){camFail('NoHttps');return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail('NoApi');return;}camStart();}
+function openCam(forWhat,label){camFor=forWhat;$('camtag').textContent=label||'';$('camtag').hidden=!label;$('camui').hidden=false;camTry();}
+$('camretry').addEventListener('click',function(){play('click');camTry();});
+$('camx').addEventListener('click',function(){camClose();play('click');});
+$('camflip').addEventListener('click',function(){facing=facing==='environment'?'user':'environment';camStart();play('click');});
+$('camfb').addEventListener('click',function(){camClose();$('cam').click();});
+$('camshoot').addEventListener('click',function(){var v=$('camv');if(!v.videoWidth)return;var k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+ c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.78);play('shutter');camClose();gotPhoto(d);});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&!$('camui').hidden)camClose();});
+function onPhoto(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;shrink(f,gotPhoto);}
+function gotPhoto(d){
+  if(!d){msg='לא הצלחנו לקרוא את התמונה. נסו שוב.';msgGood=false;render(true);return;}
+  if(camFor==='demo'){if(D&&D.stage!=='end'){D.img=d;D.takes++;D.stage='review';go('demo');}}
+  else if(camFor==='shot'){P.pending=d;P.checked=false;P.chal=10+Math.floor(Math.random()*90);P.takes++;P.takesAll++;P.stage='review';saveP();go('play');}
+  else if(camFor&&camFor.st!=null&&G.stations[camFor.st]){G.stations[camFor.st].img=d;saveG();render(true);}
+  else if(camFor&&G.clues[camFor.clue]){var c=G.clues[camFor.clue],ex=defaults().clues.map(function(x){return x.text;});c.img=d;if(ex.indexOf(c.text)>=0)c.text='';saveG();render(true);}}
+document.getElementById('cam').addEventListener('change',onPhoto);
+document.getElementById('pick').addEventListener('change',onPhoto);
+document.getElementById('imp').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ var r=new FileReader();r.onload=function(){try{var g=JSON.parse(r.result);if(!g.stations||!g.stations.length||!g.clues)throw 0;g.v=VER;G=g;syncClues();saveG();msg='המשחק נטען.';msgGood=true;}
+  catch(x){msg='זה לא קובץ משחק תקין.';msgGood=false;}render(true);};r.readAsText(f);});
+
+var lastTick=0,lastQ=0;
+setInterval(function(){if(view!=='demo'||!D||D.stage==='end'||D.stage==='reward')return;var r=30000-(Date.now()-D.t0);
+ if(r<=0){D.stage='end';go('demo');play('timeup');return;}
+ var c=document.getElementById('dclock');if(c){c.textContent=fmt(r);c.classList.toggle('low',r<10000);}},250);
+setInterval(function(){if(!P||P.end||view!=='play'||P.stage!=='q'||!P.qT)return;var r=P.qT-Date.now();
+ if(r<=0){P.qT=0;saveP();render(true);play('good');return;}
+ var s=Math.ceil(r/1000),e=document.getElementById('qcount');if(e)e.textContent=s;if(s!==lastQ){lastQ=s;play('tick');}},100);
+setInterval(function(){if(!P||P.end||!P.bOpen||!+G.bSec)return;var r=G.bSec*1000-(Date.now()-P.bOpen);
+ if(r<=0){A.bonus('t');play('bad');return;}
+ var s=Math.ceil(r/1000),e=document.getElementById('btime');if(!e)return;e.textContent=s;document.getElementById('bbar').style.width=(r/G.bSec/10)+'%';
+ document.getElementById('btimer').classList.toggle('low',s<=3);if(s<=5&&s!==lastTick){lastTick=s;play('tick');}},200);
+setInterval(function(){if(!P||P.end)return;if(['play','clues','hunt'].indexOf(view)>=0&&timeUp()){go('timeup');play('timeup');return;}
+ var c=document.getElementById('clock');if(c){c.textContent=clock();c.classList.toggle('low',!!+G.minutes&&left()<300000);}},1000);
+Promise.all([load('game'),load('prog'),load('mute')]).then(function(r){mute=r[2]===true?2:(+r[2]||0);if(r[0]&&r[0].stations&&r[0].v===VER)G=r[0];else if(r[1]){r[1]=null;save('prog',null);}if(r[1])P=r[1];if(P){if(!P.t0)P.t0=P.start;if(!P.bonus)P.bonus={};if(!P.shotPts)P.shotPts={};if(!P.ok)P.ok={};if(!P.score)P.score=0;}syncClues();render();},function(){render();});
+render();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
+})();
+</script>
+</div>
+</body>
+</html>
