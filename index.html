@@ -185,9 +185,40 @@ legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
   .btimer.low b{animation:beat .5s ease-in-out infinite alternate} @keyframes beat{to{transform:scale(1.25)}}
   .card.win .clue{animation:pop .5s ease-out} @keyframes pop{from{transform:scale(.9) rotate(-4deg)}to{transform:rotate(-.7deg)}}
 }
+/* menu (same parts as the other G.Z aLAB apps: home, install, share, what's new, updates, about) */
+.top{position:relative;z-index:31;display:flex;align-items:center;gap:10px;min-height:44px}
+.top .mini{font-family:var(--title);font-size:1.5rem;line-height:1;color:var(--accent)}
+.top .menubtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;font-size:1rem;font-weight:700;background:var(--panel);border-color:var(--line)}
+.ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menuveil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);border:0;padding:0;min-height:0;border-radius:0;cursor:default}
+.menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:31;width:min(330px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 0 0 1px rgba(242,179,61,.12);padding:6px;display:flex;flex-direction:column}
+.menu [role=menuitem]{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:52px;font-weight:500;color:var(--fg)}
+.menu [role=menuitem]:hover,.menu [role=menuitem]:focus-visible{background:rgba(242,179,61,.1)}
+.menu [role=menuitem] .ico{color:var(--accent)}
+.menu b{display:block;font-weight:700;font-size:1.05rem}
+.menu small{display:block;font-size:.8rem;color:var(--dim);font-weight:400}
+.menufoot{border-top:1px solid var(--line);margin-top:4px;padding:8px 12px 4px;font-size:.78rem;color:var(--dim)}
+.newver{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.95rem}
+.newver span{flex:1;min-width:140px}
+.newver button{min-height:40px;padding:6px 14px}
+.newver .x{border:0;background:none;font-size:1.5rem;line-height:1;color:var(--dim);padding:2px 8px}
+.rel{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel2)}
+.rel.latest{border-color:var(--accent)}
+.relhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.relhead span{font-size:.85rem;color:var(--dim)}
+.relhead .tag{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 9px;font-size:.75rem;font-weight:700}
+.rel ul,.plain{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px}
+.installbox{align-items:center;text-align:center}
+.installbox .appicon{border-radius:22%;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:start;max-width:440px;width:100%}
+.steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.55}
+.stepn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:1rem;font-weight:500;z-index:60;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 </style>
 <div dir="rtl" lang="he">
 <div id="app"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="camui" hidden>
  <div class="camstage"><video id="camv" playsinline autoplay muted></video><div class="g"></div><span class="tag" id="camtag"></span>
   <div id="camfail" hidden><p id="cammsg"></p><p class="muted" id="camhelp"></p><button class="primary" id="camretry">מנסים שוב לפתוח מצלמה</button><button id="camfb">מצלמים דרך מצלמת המכשיר או הגלריה</button><p class="num muted small" id="camcode"></p></div></div>
@@ -505,7 +536,93 @@ var ICMAP=[['מתחילים','clap'],['איך משחקים','map'],['גדלי ה
  ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['המפה שלנו','map'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
 function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
-function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v31</footer>';icons();if(!keep)window.scrollTo(0,0);}
+function render(keep){app.innerHTML=header()+V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v'+APP_VERSION+'</footer>';icons();if(!keep)window.scrollTo(0,0);}
+
+/* ---------- version, menu, updates, install (same parts as the other G.Z aLAB apps) ---------- */
+var APP_VERSION='32';   // shown in the menu and the footer, so you can see a tablet got the update
+var APP_DATE='01.12.2026';
+var APP_URL='https://gzfilm.github.io/frame-watch/';
+// "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
+var CHANGES=[
+ {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב מורה, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
+ {v:'31',d:'01.12.2026',items:['פריים WATCH בכתובת משלה, עם אייקון של G.Z aLAB','עובדת גם בלי אינטרנט, אחרי פתיחה ראשונה עם וויי-פיי']}
+];
+var menuOpen=false,newVer=false,installPrompt=null,toastT=0;
+try{var seen=localStorage.getItem('framewatch-seenver');if(seen&&seen!==APP_VERSION)newVer=true;if(!seen)localStorage.setItem('framewatch-seenver',APP_VERSION);}catch(e){}
+function seenNow(){newVer=false;try{localStorage.setItem('framewatch-seenver',APP_VERSION);}catch(e){}}
+var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var IS_ANDROID=/Android/i.test(navigator.userAgent);
+function isIosSafari(){return IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);}
+function isInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;});
+window.addEventListener('appinstalled',function(){installPrompt=null;toast('פריים WATCH הותקנה! מעכשיו פותחים מהאייקון.');});
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true;},2600);}
+function ico(d){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
+var MI={
+ menu:ico('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+ home:ico('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+ teacher:ico('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+ install:ico('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/>'),
+ share:ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),
+ news:ico('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>'),
+ update:ico('<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'),
+ about:ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')
+};
+function menuPanel(){
+ var it=function(a,ic,label,sub){return '<button type="button" role="menuitem" data-a="'+a+'">'+ic+'<span><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>';};
+ var teacher=unlocked||view==='edit'||view==='check';
+ return '<button type="button" class="menuveil" data-a="mclose" aria-label="סגירת התפריט" tabindex="-1"></button>'+
+  '<nav class="menu" id="mainmenu" role="menu" aria-label="תפריט">'+
+  it('home',MI.home,'בית',P&&!P.end?'חוזרים למשחק שהתחלנו':'מסך הפתיחה')+
+  (teacher?it('home',MI.teacher,'יציאה ממצב מורה',''):it('gate',MI.teacher,'מצב מורה','הגדרות המשחק, נכנסים עם קוד'))+
+  (isInstalled()?'':it('minstall',MI.install,'התקנה במסך הבית','אייקון של פריים WATCH בטאבלט או בטלפון'))+
+  it('mshare',MI.share,'שיתוף האפליקציה','שליחת הקישור למורים ולחברים')+
+  it('mnews',MI.news,'מה חדש','גרסה '+APP_VERSION+' · '+APP_DATE)+
+  it('mupdate',MI.update,'בדיקת עדכונים','')+
+  it('mabout',MI.about,'אודות ופרטיות','')+
+  '<div class="menufoot">עדכון אחרון: '+APP_DATE+' · גרסה '+APP_VERSION+'</div></nav>';}
+function header(){
+ var h='<header class="top">'+(view==='home'?'':'<span class="mini">פריים WATCH</span>')+
+  '<button type="button" class="menubtn" data-a="menu" aria-expanded="'+menuOpen+'" aria-controls="mainmenu">'+MI.menu+'<span>תפריט</span></button>'+
+  (menuOpen?menuPanel():'')+'</header>';
+ if(newVer&&view==='home')h+='<div class="newver" role="status">'+MI.news+'<span>האפליקציה עודכנה לגרסה '+APP_VERSION+'</span><button type="button" data-a="mnews">מה חדש?</button><button type="button" class="x" data-a="newverx" aria-label="סגירה">×</button></div>';
+ return h;}
+function back(){return '<div class="row" style="justify-content:center"><button class="ghost" data-a="home">חזרה</button></div>';}
+V.news=function(){return '<div class="card"><span class="tape">מה חדש</span><h2>מה חדש בפריים WATCH</h2>'+
+ '<p class="muted">האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט. אין צורך להתקין מחדש.</p>'+
+ CHANGES.map(function(c,i){return '<div class="rel'+(i===0?' latest':'')+'"><div class="relhead"><b>גרסה '+c.v+'</b><span>'+c.d+'</span>'+(i===0?'<span class="tag">העדכון האחרון</span>':'')+'</div><ul>'+c.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';}).join('')+
+ '<div class="row"><button class="primary" data-a="mupdate">'+MI.update+' בדיקת עדכונים</button><button class="ghost" data-a="home">חזרה</button></div></div>';};
+var SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F7FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+V.install=function(){var st=function(n,h){return '<li><span class="stepn">'+n+'</span><span>'+h+'</span></li>';},s;
+ if(IS_IOS&&!isIosSafari())s=st(1,'פותחים את הקישור הזה ב-<b>Safari</b> (המצפן הכחול). רק משם אפשר להוסיף למסך הבית.')+st(2,'לוחצים על כפתור השיתוף '+SHARE_ICON+'.')+st(3,'בוחרים <b>"הוסף למסך הבית"</b>, ואז <b>"הוסף"</b>.');
+ else if(IS_IOS)s=st(1,'לוחצים על כפתור השיתוף '+SHARE_ICON+'. באייפון הוא בתחתית המסך, ובאייפד למעלה ליד שורת הכתובת.')+st(2,'גוללים מעט למטה ובוחרים <b>"הוסף למסך הבית"</b>.')+st(3,'השם "פריים WATCH" כבר כתוב. לוחצים <b>"הוסף"</b>.');
+ else if(IS_ANDROID)s=st(1,'לוחצים על <b>שלוש הנקודות ⋮</b> למעלה בדפדפן Chrome.')+st(2,'בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.')+st(3,'מאשרים עם <b>"התקנה"</b>.');
+ else s=st(1,'פותחים את הכתובת בטאבלט או בטלפון:<br><b dir="ltr">'+APP_URL.replace('https://','')+'</b>')+st(2,'<b>אייפון ואייפד:</b> ב-Safari, כפתור השיתוף ← "הוסף למסך הבית".')+st(3,'<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ← "התקנת אפליקציה".');
+ return '<div class="card installbox"><img src="icons/framewatch-icon-192.png" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>פריים WATCH במסך הבית</h2>'+
+  '<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם אייקון מפת האוצר, וגם בלי אינטרנט.</p><ol class="steps">'+s+'</ol>'+
+  '<p class="muted small">אחרי ההתקנה פותחים תמיד מהאייקון. בפתיחה הראשונה מאשרים מצלמה.</p></div>'+back();};
+V.about=function(){return '<div class="card"><span class="tape">אודות</span><h2>אודות פריים WATCH</h2>'+
+ '<p>משחק מטמון קולנועי לבית הספר. צוותים של תלמידים עונים על שאלות קולנוע, מצלמים שוטים בגדלים שביקשו מהם ברחבי בית הספר, ואוספים חתיכות מפה עד האוצר. המורה מכין את המסלול ובודק את השוטים בסוף.</p>'+
+ '<p class="muted small">גרסה '+APP_VERSION+' · עדכון אחרון '+APP_DATE+'</p></div>'+
+ '<div class="card"><span class="tape">פרטיות</span><ul class="plain">'+
+ '<li><b>הכול נשמר רק במכשיר הזה.</b> השוטים, שמות הצוותים והגדרות המשחק לא נשלחים לשום מקום.</li>'+
+ '<li>אין הרשמה, אין חשבון ואין פרסומות.</li>'+
+ '<li>המצלמה פועלת רק כשמצלמים שוט, ורק אחרי אישור.</li></ul></div>'+
+ '<div class="card"><span class="tape">זכויות</span><p dir="ltr" lang="en" style="text-align:right">© 2026 G.Z aLAB</p></div>'+back();};
+function shareApp(){var url=APP_URL+'?s='+APP_VERSION,data={title:'פריים WATCH',text:'פריים WATCH: משחק מטמון קולנועי לבית הספר.',url:url};
+ if(navigator.share){navigator.share(data).catch(function(){});return;}
+ try{navigator.clipboard.writeText(url).then(function(){toast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ או במייל.');},function(){toast(url);});}catch(e){toast(url);}}
+function checkUpdate(){
+ if(!navigator.onLine){toast('אין חיבור לאינטרנט. נסו שוב כשיש וויי-פיי.');return;}
+ toast('בודקים עדכונים…');
+ fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+  var m=t.match(/var APP_VERSION='([^']+)'/);
+  if(m&&m[1]!==APP_VERSION){toast('נמצאה גרסה '+m[1]+'. מעדכנים…');
+   var done=function(){setTimeout(function(){location.reload();},900);};
+   try{navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update();}).then(done,done);}catch(e){done();}}
+  else toast('יש לכם את הגרסה העדכנית ('+APP_VERSION+') ✓');
+ }).catch(function(){toast('לא הצלחתי לבדוק. נסו שוב בעוד רגע.');});}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuOpen){menuOpen=false;render(true);var b=app.querySelector('.menubtn');if(b)b.focus();}});
 function go(v){view=v;msg='';armed='';render();}
 function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return false;}
 
@@ -559,10 +676,18 @@ var A={
  exp:function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='frame-adventure.json';document.body.appendChild(a);a.click();a.remove();msg='הקובץ נשמר בהורדות.';msgGood=true;}catch(e){msg='השמירה נכשלה בדפדפן הזה.';msgGood=false;}render(true);},
  imp:function(){document.getElementById('imp').click();},
  resetp:function(){if(!arm('resetp'))return;P=null;save('prog',null);msg='ההתקדמות נמחקה.';msgGood=true;render(true);},
- resetg:function(){if(!arm('resetg'))return;G=defaults();saveG();render(true);}
+ resetg:function(){if(!arm('resetg'))return;G=defaults();saveG();render(true);},
+ menu:function(){menuOpen=!menuOpen;render(true);if(menuOpen){var f=app.querySelector('#mainmenu [role=menuitem]');if(f)f.focus();}},
+ mclose:function(){render(true);},
+ minstall:function(){if(installPrompt){var p=installPrompt;installPrompt=null;render(true);p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});return;}go('install');},
+ mshare:function(){render(true);shareApp();},
+ mnews:function(){seenNow();go('news');},
+ mupdate:function(){render(true);checkUpdate();},
+ mabout:function(){go('about');},
+ newverx:function(){seenNow();render(true);}
 };
 app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
- if(a!==armed.replace(/\d+$/,'')&&['start','delst','delbq','resetp','resetg','mskip'].indexOf(a)<0)armed='';msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
+ if(a!==armed.replace(/\d+$/,'')&&['start','delst','delbq','resetp','resetg','mskip'].indexOf(a)<0)armed='';if(a!=='menu')menuOpen=false;msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
 app.addEventListener('input',function(e){if(e.target.id==='tname'){tname=e.target.value;return;}
  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!unlocked)return;
  var parts=f.split('.'),o=G;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];
