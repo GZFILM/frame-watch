@@ -185,6 +185,22 @@ legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
   .btimer.low b{animation:beat .5s ease-in-out infinite alternate} @keyframes beat{to{transform:scale(1.25)}}
   .card.win .clue{animation:pop .5s ease-out} @keyframes pop{from{transform:scale(.9) rotate(-4deg)}to{transform:rotate(-.7deg)}}
 }
+/* team turns: before the game every child draws a card, the number on it is their turn to hold the tablet */
+.kids{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.kids button{padding:0;min-height:54px;font-size:1.2rem}
+@media (max-width:460px){.kids{grid-template-columns:repeat(4,1fr)}}
+.draw{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.draw>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tcard{height:150px;padding:0;border-radius:12px;display:grid;place-items:center;font-family:var(--title);font-size:3.2rem;line-height:1}
+button.tcard{border:2px solid var(--accent);color:var(--accent);background:repeating-linear-gradient(115deg,rgba(242,179,61,.13) 0 14px,var(--panel2) 14px 28px)}
+button.tcard svg{width:52px;height:52px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+div.tcard{background:var(--parch);color:#a3261c;font-size:5rem;box-shadow:inset 0 0 0 2px rgba(90,50,15,.35),inset 0 0 30px rgba(120,70,20,.3)}
+.turn{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:8px 12px}
+.turn>b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
+.turn>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.turn .tc{flex:none;text-align:center;font-size:.72rem;color:var(--dim)}
+.turn .tc i{display:block;font-style:normal;font-family:var(--display);font-weight:700;font-size:2rem;line-height:.95;color:var(--accent);direction:ltr}
+.turn.over{border-color:var(--warn)} .turn.over .tc i{color:var(--warn)}
 /* menu (same parts as the other G.Z aLAB apps: home, install, share, what's new, updates, about) */
 .top{position:relative;z-index:31;display:flex;align-items:center;gap:10px;min-height:44px}
 .top .mini{font-family:var(--title);font-size:1.5rem;line-height:1;color:var(--accent)}
@@ -315,7 +331,7 @@ function load(k){return db().then(function(d){if(!d)return mem[k];return new Pro
  q.onsuccess=function(){res(q.result);};q.onerror=function(){res(mem[k]);};}catch(e){res(mem[k]);}});});}
 function save(k,v){mem[k]=v;db().then(function(d){if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k);}catch(e){}});}
 
-var tname='',D=null;var G=defaults(),P=null,view='home',team=1,msg='',msgGood=false,armed='',unlocked=false,camFor=null;
+var tname='',kidsN=0,DR=null,D=null;var G=defaults(),P=null,view='home',team=1,msg='',msgGood=false,armed='',unlocked=false,camFor=null;
 var app=document.getElementById('app');
 /* ---------- sounds: short, soft tones made on the device (no files, works offline) ---------- */
 var AC=null,mute=0,cue='',MUTE=['הכול פועל','בלי קליקים של כפתורים','כבויים'];
@@ -377,6 +393,32 @@ function resp(c){var s=String(G.pin)+'#'+c,x=7;for(var i=0;i<s.length;i++)x=(x*3
 function timeUp(){if(!P||P.end||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
 function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
 
+/* ---------- team turns ----------
+   P.kids = names by card number. One turn per station, in card order, round and round.
+   More children than stations: one child leads the question and the walk, another one shoots, so everybody gets a turn. */
+var TOVER='זמן התור נגמר. מסיימים ומעבירים.';
+function shuffle(o){for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}return o;}
+function begin(names){var o=[];for(var i=0;i<G.stations.length;i++)o.push(i);
+ P={name:tname.trim(),start:Date.now(),t0:Date.now(),score:0,bonus:{},shotPts:{},ok:{},order:shuffle(o),pos:0,stage:'go',takes:0,takesAll:0,wrong:0,shots:{},bad:[]};
+ if(names)P.kids=names;P.stage=first();DR=null;saveG();saveP();go('play');}   // saveG too: without a saved game the progress is thrown away when the page reloads
+function per(){var k=P.kids.length,n=G.stations.length;return k<=n?1:k<=2*n?2:3;}
+function part(){var p=per();return P.stage==='q'?0:P.stage==='go'?Math.max(0,p-2):p-1;}
+/* always 1, 2, 3... in order; from the second round the jobs inside a station swap, so it is not always the same children who shoot */
+function holder(){var k=P.kids.length,p=per(),t=P.pos*p,j=part();if(k%p===0)j=(j+Math.floor(t/k))%p;return (t+j)%k;}
+function turnId(){return P.pos+':'+holder();}
+function turns(){return !!(P&&P.kids&&P.kids.length>1);}
+function needPass(){return turns()&&P.pos<G.stations.length&&P.tId!==turnId();}
+/* the time that is left is split equally between the turns that are left, plus one share for the treasure hunt */
+function setTurn(){if(!turns())return;P.tOver=0;P.tEnd=0;if(!+G.minutes||P.pos>=G.stations.length)return;
+ P.tEnd=Date.now()+Math.max(0,left())/((G.stations.length-P.pos)*per()-part()+1);}
+function kid(i){return P.kids[i]?esc(P.kids[i]):'מספר '+(i+1);}
+function job(){return per()===1?'התחנה הזאת שלך: השאלה, הדרך והצילום.':P.stage==='q'?'השאלה הזאת שלך.':P.stage==='go'?'התפקיד שלך: להוביל את הצוות למקום.':'התפקיד שלך: לצלם.';}
+function passCard(){var i=holder();return '<div class="card win" style="text-align:center"><span class="tape">מעבירים את הטאבלט</span>'+message()+'<p class="big">עכשיו התור של</p><div class="score">'+(i+1)+'</div>'+
+  (P.kids[i]?'<h2>'+esc(P.kids[i])+'</h2>':'')+'<p>'+job()+' כל הצוות עוזר, אבל רק מי שזה התור שלו מחזיק ולוחץ.</p><button class="primary wide" data-a="take">הטאבלט אצלי, ממשיכים</button></div>';}
+function turnBar(){if(!turns())return '';var i=holder(),o=P.tEnd&&Date.now()>=P.tEnd;
+ return '<div class="turn'+(o?' over':'')+'" id="turn"><b>'+(i+1)+'</b><span>הטאבלט אצל <strong>'+kid(i)+'</strong><br><small class="muted" id="tmsg">'+(o?TOVER:'כל הצוות עוזר')+'</small></span>'+
+  (P.tEnd?'<div class="tc"><i id="tclock">'+fmt(P.tEnd-Date.now())+'</i>זמן התור</div>':'')+'</div>';}
+
 /* ---------- views ---------- */
 function muteBtn(){return '<button class="ghost" data-a="mute">צלילים: '+MUTE[mute]+'</button>';}
 function slate(){var n=G.stations.length,last=P.pos>=n,strip='';
@@ -401,14 +443,25 @@ V.home=function(){var lad='';
   '<div class="card"><span class="tape">ששת גדלי השוט</span><p class="muted">אותה דמות, אותו מקום. רק המרחק מהמצלמה משתנה.</p><div class="ladder">'+lad+'</div></div>'+
   '<div class="card"><span class="tape">מתחילים</span>'+
   '<label for="tname">איך קוראים לצוות שלכם? (לא חובה)<input type="text" id="tname" maxlength="24" autocomplete="off" value="'+esc(tname)+'"></label>'+
+  '<span class="tape">כמה ילדים בצוות?</span><div class="kids">'+[1,2,3,4,5,6,7,8].map(function(m){return '<button data-a="kids" data-v="'+m+'" class="'+(kidsN===m?'sel':'')+'" aria-pressed="'+(kidsN===m)+'">'+m+'</button>';}).join('')+'</div>'+
+  '<p class="muted small">'+(kidsN===1?'משחק של ילד אחד, בלי תורות.':'אחרי "התחלה" עושים הגרלה: כל אחד בוחר קלף, והקלף קובע מי ראשון, מי שני ומי שלישי.')+'</p>'+
   (G.timePick==='team'?'<span class="tape">כמה זמן משחקים?</span><div class="row">'+[10,15,20,30,45,60].map(function(m){return '<button data-a="mins" data-v="'+m+'" class="'+(+G.minutes===m?'sel':'')+'" aria-pressed="'+(+G.minutes===m)+'">'+m+' דק׳</button>';}).join('')+'</div>'
     :'<p class="muted">זמן המשחק: '+(+G.minutes?G.minutes+' דקות':'בלי הגבלה')+'. רק הבמאי משנה אותו.</p>')+
-  '<button class="primary wide" data-a="start">'+(resume&&armed==='start'?'לחצו שוב: המשחק הקודם יימחק':'התחלה')+'</button>'+
+  message()+'<button class="primary wide" data-a="start">'+(resume&&armed==='start'?'לחצו שוב: המשחק הקודם יימחק':'התחלה')+'</button>'+
   '<button class="wide" data-a="demo">ניסיון של 30 שניות (הדגמה)</button>'+
   (resume?'<button class="wide" data-a="resume">חוזרים למשחק שהתחלנו</button><p class="muted small">בטאבלט הזה יש משחק שלא הסתיים. "התחלה" מתחילה משחק חדש ומוחקת אותו.</p>':'')+'</div>'+
   '<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="gate">מצב מורה</button></div>';};
 
+V.draw=function(){var n=DR.cards.length,d=DR.open.filter(Boolean).length,h='<div class="card"><span class="tape">הגרלה לפני המשחק</span><h2>מי ראשון?</h2>'+
+  '<p>כל אחד בוחר קלף אחד. המספר שעל הקלף הוא התור שלכם להחזיק את הטאבלט.</p><p class="muted">לא משנה מי בוחר קודם, הקלפים מעורבבים. השעון של המשחק עוד לא התחיל.</p>'+
+  '<p class="big" role="status">'+(d<n?'נבחרו '+d+' מתוך '+n:'זהו, לכולם יש מספר!')+'</p><div class="draw">';
+ DR.cards.forEach(function(c,i){h+='<div>'+(DR.open[i]?'<div class="tcard">'+c+'</div><input type="text" maxlength="12" autocomplete="off" data-kid="'+(c-1)+'" aria-label="השם של מספר '+c+'" placeholder="שם (לא חובה)" value="'+esc(DR.names[c-1])+'">'
+   :'<button class="tcard" data-a="pickc" data-v="'+i+'" aria-label="קלף סגור '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC.clap+'"/></svg></button>')+'</div>';});
+ return h+'</div>'+(d===n?'<button class="primary wide" data-a="begin">מתחילים לשחק</button>':'')+'</div><button class="ghost" data-a="home">חזרה</button>';};
+
 V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
+ if(needPass())return h+passCard()+'<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="home">למסך הפתיחה</button></div>';
+ h+=turnBar();
  if(st==='go')h+='<div class="card"><span class="tape">'+(s.type==='mission'?'את מי מחפשים?':'לאן הולכים?')+'</span>'+(s.img?'<div class="vf fit"><img alt="תמונת רמז" src="'+s.img+'"></div>':'')+'<p class="big">'+esc(s.clue)+'</p>'+
    '<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. כשתגיעו, תקבלו משימת צילום.</p>'+message()+'<button class="primary wide" data-a="arrive">'+(s.type==='mission'?'מצאנו':'הגענו למקום')+'</button></div>';
  else if(st==='q'&&P.qT&&P.qT>Date.now())h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="big" style="text-align:center">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p>'+
@@ -525,25 +578,26 @@ V.edit=function(){var h='<div class="row" style="justify-content:space-between">
  '<button class="cut" data-a="resetg">'+(armed==='resetg'?'לחצו שוב לאישור':'חזרה למשחק הדוגמה')+'</button></div></div>';
  return h;};
 
-var IC={clap:'M3 9h18v11H3zM3 9l2-4h16l-2 4M8 5l-2 4M13 5l-2 4M18 5l-2 4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
+var IC={team:'M6 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 20v-2a6 6 0 0 1 12 0v2M15 5.200a3 3 0 0 1 0 5.600M18 20v-2a6 6 0 0 0-2.500-4.800',clap:'M3 9h18v11H3zM3 9l2-4h16l-2 4M8 5l-2 4M13 5l-2 4M18 5l-2 4',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
  frame:'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0',clock:'M4 13a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 9v4l3 2M10 2h4',
  q:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.500 9.500a2.600 2.600 0 1 1 4 2.200c-1 .6-1.500 1.100-1.500 2.100M12 17h.01',
  pin:'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM9.500 10a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',
  cam:'M3 8h4l2-3h6l2 3h4v11H3zM8.500 13a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0',check:'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M8 12l3 3 5-6',
  x:'M3 20c2-5 6-3 8-7M14 4l6 6M20 4l-6 6',star:'M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z',
  bell:'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',cup:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8',flag:'M5 21V4h11l-2 4 2 4H5'};
-var ICMAP=[['מתחילים','clap'],['איך משחקים','map'],['גדלי השוט','frame'],['כמה זמן','clock'],['שאלת קולנוע','q'],['לאן הולכים','pin'],['את מי מחפשים','pin'],
+var ICMAP=[['כמה ילדים','team'],['הגרלה','star'],['מעבירים','team'],['מתחילים','clap'],['איך משחקים','map'],['גדלי השוט','frame'],['כמה זמן','clock'],['שאלת קולנוע','q'],['לאן הולכים','pin'],['את מי מחפשים','pin'],
  ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['המפה שלנו','map'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
 function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
 function render(keep){app.innerHTML=header()+V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v'+APP_VERSION+'</footer>';icons();if(!keep)window.scrollTo(0,0);}
 
 /* ---------- version, menu, updates, install (same parts as the other G.Z aLAB apps) ---------- */
-var APP_VERSION='32';   // shown in the menu and the footer, so you can see a tablet got the update
-var APP_DATE='01.12.2026';
+var APP_VERSION='33';   // shown in the menu and the footer, so you can see a tablet got the update
+var APP_DATE='02.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
+ {v:'33',d:'02.12.2026',items:['בוחרים כמה ילדים בצוות, מ-1 עד 8','הגרלה לפני המשחק: כל ילד בוחר קלף, והמספר שעליו קובע מתי התור שלו להחזיק את הטאבלט','לכל תור יש שעון משלו, ובין התורות מופיע מסך "מעבירים את הטאבלט"','כשיש יותר ילדים מתחנות, ילד אחד מוביל את השאלה ואת הדרך, וילד אחר מצלם','תיקון: משחק שהתחיל נשמר גם אם הדפדפן נסגר או מתרענן באמצע']},
  {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב מורה, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
  {v:'31',d:'01.12.2026',items:['פריים WATCH בכתובת משלה, עם אייקון של G.Z aLAB','עובדת גם בלי אינטרנט, אחרי פתיחה ראשונה עם וויי-פיי']}
 ];
@@ -605,7 +659,7 @@ V.about=function(){return '<div class="card"><span class="tape">אודות</span
  '<p>משחק מטמון קולנועי לבית הספר. צוותים של תלמידים עונים על שאלות קולנוע, מצלמים שוטים בגדלים שביקשו מהם ברחבי בית הספר, ואוספים חתיכות מפה עד האוצר. המורה מכין את המסלול ובודק את השוטים בסוף.</p>'+
  '<p class="muted small">גרסה '+APP_VERSION+' · עדכון אחרון '+APP_DATE+'</p></div>'+
  '<div class="card"><span class="tape">פרטיות</span><ul class="plain">'+
- '<li><b>הכול נשמר רק במכשיר הזה.</b> השוטים, שמות הצוותים והגדרות המשחק לא נשלחים לשום מקום.</li>'+
+ '<li><b>הכול נשמר רק במכשיר הזה.</b> השוטים, שמות הצוותים והילדים והגדרות המשחק לא נשלחים לשום מקום.</li>'+
  '<li>אין הרשמה, אין חשבון ואין פרסומות.</li>'+
  '<li>המצלמה פועלת רק כשמצלמים שוט, ורק אחרי אישור.</li></ul></div>'+
  '<div class="card"><span class="tape">זכויות</span><p dir="ltr" lang="en" style="text-align:right">© 2026 G.Z aLAB</p></div>'+back();};
@@ -628,8 +682,12 @@ function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return 
 
 /* ---------- actions ---------- */
 var A={
- start:function(){if(P&&!P.end&&!arm('start'))return;var n=G.stations.length,o=[];for(var i=0;i<n;i++)o.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}
-  P={name:tname.trim(),start:Date.now(),t0:Date.now(),score:0,bonus:{},shotPts:{},ok:{},order:o,pos:0,stage:'go',takes:0,takesAll:0,wrong:0,shots:{},bad:[]};P.stage=first();saveP();go('play');},
+ start:function(){if(!kidsN){snd('bad');msg='בחרו קודם כמה ילדים בצוות.';msgGood=false;render(true);return;}if(P&&!P.end&&!arm('start'))return;
+  if(kidsN===1){begin();return;}var c=[],nm=[];for(var i=1;i<=kidsN;i++){c.push(i);nm.push('');}DR={cards:shuffle(c),open:[],names:nm};go('draw');},
+ kids:function(v){kidsN=+v;render(true);},
+ pickc:function(v){DR.open[+v]=true;snd('good');render(true);},
+ begin:function(){begin(DR.names.map(function(x){return x.trim();}));},
+ take:function(){P.tId=turnId();setTurn();saveP();go('play');},
  resume:function(){msg='';go(P.end?'done':timeUp()?'timeup':P.pos>=G.stations.length?'hunt':'play');},
  home:function(){unlocked=false;go('home');},
  arrive:function(){P.score+=10;P.stage='shoot';saveP();go('play');msg='הגעתם! קיבלתם 10 נקודות.';msgGood=true;render();snd('good');},
@@ -662,8 +720,8 @@ var A={
  addbq:function(){G.bonus.push({q:'',opts:['','',''],ans:0});saveG();render(true);},
  delbq:function(v){if(!arm('bq'+v))return;G.bonus.splice(+v,1);saveG();render(true);},
  moretime:function(){var p=document.getElementById('tpin').value.trim();if(p!==String(G.pin)){snd('bad');msg='קוד שגוי. רק הבמאי מאפס את הטיימר.';msgGood=false;render(true);return;}
-  P.t0=Date.now();P.chal2=0;saveP();A.resume();snd('good');},
- resett:function(){if(P&&!P.end){P.t0=Date.now();P.chal2=0;saveP();msg='הטיימר אופס. לצוות יש שוב '+(+G.minutes)+' דקות.';}else msg='אין משחק פעיל בטאבלט הזה.';msgGood=true;render(true);},
+  P.t0=Date.now();P.chal2=0;setTurn();saveP();A.resume();snd('good');},
+ resett:function(){if(P&&!P.end){P.t0=Date.now();P.chal2=0;setTurn();saveP();msg='הטיימר אופס. לצוות יש שוב '+(+G.minutes)+' דקות.';}else msg='אין משחק פעיל בטאבלט הזה.';msgGood=true;render(true);},
  code:function(){if(norm(document.getElementById('code').value)===norm(G.code)){P.score+=50+(+G.minutes?Math.max(0,Math.floor(left()/60000)):0);P.end=Date.now();saveP();go('done');snd('treasure');}
   else{snd('bad');msg='זו לא מילת הקוד. המשיכו לחפש!';msgGood=false;render(true);}},
  gate:function(){go('gate');},
@@ -689,6 +747,7 @@ var A={
 app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
  if(a!==armed.replace(/\d+$/,'')&&['start','delst','delbq','resetp','resetg','mskip'].indexOf(a)<0)armed='';if(a!=='menu')menuOpen=false;msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
 app.addEventListener('input',function(e){if(e.target.id==='tname'){tname=e.target.value;return;}
+ if(DR&&e.target.hasAttribute('data-kid')){DR.names[+e.target.getAttribute('data-kid')]=e.target.value;return;}
  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!unlocked)return;
  var parts=f.split('.'),o=G;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];
  o[parts[parts.length-1]]=e.target.getAttribute('data-n')?(+e.target.value||0):e.target.value;saveG();});
@@ -751,7 +810,8 @@ setInterval(function(){if(!P||P.end||!P.bOpen||!+G.bSec)return;var r=G.bSec*1000
  var s=Math.ceil(r/1000),e=document.getElementById('btime');if(!e)return;e.textContent=s;document.getElementById('bbar').style.width=(r/G.bSec/10)+'%';
  document.getElementById('btimer').classList.toggle('low',s<=3);if(s<=5&&s!==lastTick){lastTick=s;play('tick');}},200);
 setInterval(function(){if(!P||P.end)return;if(['play','clues','hunt'].indexOf(view)>=0&&timeUp()){go('timeup');play('timeup');return;}
- var c=document.getElementById('clock');if(c){c.textContent=clock();c.classList.toggle('low',!!+G.minutes&&left()<300000);}},1000);
+ var c=document.getElementById('clock');if(c){c.textContent=clock();c.classList.toggle('low',!!+G.minutes&&left()<300000);}
+ var t=document.getElementById('tclock');if(t&&P.tEnd){t.textContent=fmt(P.tEnd-Date.now());if(Date.now()>=P.tEnd&&!P.tOver){P.tOver=1;saveP();document.getElementById('turn').classList.add('over');document.getElementById('tmsg').textContent=TOVER;play('bad');}}},1000);
 Promise.all([load('game'),load('prog'),load('mute')]).then(function(r){mute=r[2]===true?2:(+r[2]||0);if(r[0]&&r[0].stations&&r[0].v===VER)G=r[0];else if(r[1]){r[1]=null;save('prog',null);}if(r[1])P=r[1];if(P){if(!P.t0)P.t0=P.start;if(!P.bonus)P.bonus={};if(!P.shotPts)P.shotPts={};if(!P.ok)P.ok={};if(!P.score)P.score=0;}syncClues();render();},function(){render();});
 render();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
