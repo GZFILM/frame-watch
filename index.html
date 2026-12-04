@@ -220,6 +220,7 @@ button.tcard{height:150px;padding:10px 6px 8px;border:4px solid transparent;bord
 .installbox{align-items:center;text-align:center}
 .installbox .appicon{border-radius:22%;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:start;max-width:440px;width:100%}
+.getbtn{max-width:440px;display:flex;align-items:center;justify-content:center;gap:10px}.steps.hey li:not(:last-child) .stepn{animation:hey .5s 3 alternate ease-in-out}.steps.hey li:nth-child(2) .stepn{animation-delay:.25s}.steps.hey li:nth-child(3) .stepn{animation-delay:.5s}@keyframes hey{to{transform:scale(1.35)}}
 .steps li>span:last-child{flex:1;min-width:0}.applink{display:inline-block;font-weight:700;font-size:.95rem;color:var(--accent);overflow-wrap:anywhere;padding:6px 0}.linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.linkrow button{min-height:44px;padding:6px 16px}
 .iconbox{text-align:start;width:100%;max-width:440px;border:1px solid var(--accent);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.iconbox h3,.iconbox p{margin:0}
 .steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.55}
@@ -739,11 +740,12 @@ function brand(){return '<div class="brand">G.Z <b>a</b>LAB<small>v'+APP_VERSION
 function render(keep){var hm=view==='home';app.className=(hm?'full':'')+(intro?' intro':'');app.innerHTML=hm?V.home():header()+V[view]()+'<footer>'+brand()+'</footer>';icons();if(hm)gateOn();if(!keep)window.scrollTo(0,0);}
 
 /* ---------- version, menu, updates, install (same parts as the other G.Z aLAB apps) ---------- */
-var APP_VERSION='35';   // shown in the menu and the footer, so you can see a tablet got the update
+var APP_VERSION='36';   // shown in the menu and the footer, so you can see a tablet got the update
 var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
+ {v:'36',d:'04.12.2026',items:['כפתור "הורדת האייקון" בדף ההורדה']},
  {v:'35',d:'04.12.2026',items:['מסך הפתיחה חי: נוגעים בשם המשחק, גוררים את מסגרת הפוקוס, והצמיג מתנדנד','"המשחקים שלנו" בתפריט: ממשיכים משחק שלא הסתיים, רואים את השוטים של משחקים קודמים ומוחקים','משחק חדש כבר לא מוחק את הקודם. הוא נשמר, והשעון שלו עוצר','הורדת האייקון: קישור שלוחצים עליו או מעתיקים, והסבר איך מחליפים אייקון ישן']},
  {v:'34',d:'04.12.2026',items:['עיצוב חדש: שם המשחק, שער, דמות, מפה ואייקון','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','מאגר שאלות גדול יותר. בכל משחק חדש השאלות מתחלפות והתשובות מתערבבות','הגרלה חדשה: כל אחד בוחר קלף, והמשחק מגריל מי פותח','אפשר לשחק גם כשהמכשיר לרוחב']},
  {v:'33',d:'02.12.2026',items:['בוחרים כמה ילדים בצוות, מ-1 עד 8','הגרלה לפני המשחק: כל ילד בוחר קלף, והמספר שעליו קובע מתי התור שלו להחזיק את הטאבלט','לכל תור יש שעון משלו, ובין התורות מופיע מסך "מעבירים את הטאבלט"','כשיש יותר ילדים מתחנות, ילד אחד מוביל את השאלה ואת הדרך, וילד אחר מצלם','תיקון: משחק שהתחיל נשמר גם אם הדפדפן נסגר או מתרענן באמצע']},
@@ -757,8 +759,8 @@ var IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='
 var IS_ANDROID=/Android/i.test(navigator.userAgent);
 function isIosSafari(){return IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);}
 function isInstalled(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;});
-window.addEventListener('appinstalled',function(){installPrompt=null;toast('פריים WATCH הותקנה! מעכשיו פותחים מהאייקון.');});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;if(view==='install')render(true);});
+window.addEventListener('appinstalled',function(){installPrompt=null;if(view==='install')render(true);toast('פריים WATCH הותקנה! מעכשיו פותחים מהאייקון.');});
 function toast(t){var el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true;},2600);}
 function ico(d){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
 var MI={
@@ -823,7 +825,7 @@ V.install=function(){var st=function(n,h){return '<li><span class="stepn">'+n+'<
  else s=ALLDEV(st);
  s+=st(4,'<b>כבר יש לכם אייקון ישן?</b><span class="linkrow"><button type="button" data-a="iconup" aria-expanded="'+iconOpen+'">עדכון האייקון</button></span>');
  return '<div class="card installbox"><img src="icons/framewatch-icon-192.png?i=2" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>הורדת האייקון לטלפון</h2>'+
-  (own?'<p class="msg good">פריים WATCH כבר מותקן במכשיר הזה. כך מוסיפים אותו למכשיר נוסף:</p>':'')+'<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם האייקון של המשחק, וגם בלי אינטרנט.</p><ol class="steps">'+s+'</ol>'+(iconOpen?iconBox(st):'')+
+  (own?'<p class="msg good">פריים WATCH כבר מותקן במכשיר הזה. כך מוסיפים אותו למכשיר נוסף:</p>':'')+'<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם האייקון של המשחק, וגם בלי אינטרנט.</p><button type="button" class="primary wide getbtn" data-a="geticon">'+MI.install+' הורדת האייקון</button>'+(installPrompt&&!own?'<p class="muted small">לא נפתח חלון התקנה? עושים את זה לפי השלבים:</p>':'')+'<ol class="steps" id="isteps">'+s+'</ol>'+(iconOpen?iconBox(st):'')+
   '<p class="muted small">אחרי ההתקנה פותחים תמיד מהאייקון. בפתיחה הראשונה מאשרים מצלמה.</p></div>'+back();};
 V.about=function(){return '<div class="card"><span class="tape">אודות</span><h2>אודות פריים WATCH</h2>'+
  '<p>משחק מטמון קולנועי. צוותים של ילדים עונים על שאלות קולנוע, מצלמים שוטים בגדלים שביקשו מהם ואוספים חתיכות מפה עד האוצר.</p><p>יש שני משחקים: "בכל מקום", לגינה, לטיול או ליום הולדת, ו"בבית הספר". מי שמארגן את המשחק מכין את המסלול, ובסוף בודק את השוטים.</p>'+
@@ -833,6 +835,8 @@ V.about=function(){return '<div class="card"><span class="tape">אודות</span
  '<li>אין הרשמה, אין חשבון ואין פרסומות.</li>'+
  '<li>המצלמה פועלת רק כשמצלמים שוט, ורק אחרי אישור.</li></ul></div>'+
  '<div class="card"><span class="tape">זכויות</span><p dir="ltr" lang="en" style="text-align:right">© 2026 G.Z aLAB</p></div>'+back();};
+/* opens the browser's own install window. Only Chrome and Edge have one, and only when the game is not installed yet */
+function askInstall(){if(!installPrompt||isInstalled())return false;var p=installPrompt;installPrompt=null;try{p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});}catch(e){return false;}return true;}
 function copyLink(){var ok=function(){toast('הקישור הועתק. אפשר להדביק אותו בדפדפן או בוואטסאפ.');},old=function(){var t=document.createElement('textarea');t.value=APP_URL;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,999);var y=false;try{y=document.execCommand('copy');}catch(e){}t.remove();if(y)ok();else toast('לא הצלחתי להעתיק. לוחצים לחיצה ארוכה על הקישור.');};
  try{navigator.clipboard.writeText(APP_URL).then(ok,old);}catch(e){old();}}
 function shareApp(){var url=APP_URL+'?s='+APP_VERSION,data={title:'פריים WATCH',text:'פריים WATCH: משחק מטמון קולנועי, בכל מקום או בבית הספר.',url:url};
@@ -921,7 +925,11 @@ var A={
  resetg:function(){if(!arm('resetg'))return;var pin=G.pin;G=defaults(kind);G.pin=pin;syncClues();saveG();render(true);},
  menu:function(){menuOpen=!menuOpen;render(true);if(menuOpen){var f=app.querySelector('#mainmenu [role=menuitem]');if(f)f.focus();}},
  mclose:function(){render(true);},
- minstall:function(){if(installPrompt&&!isInstalled()){var p=installPrompt;installPrompt=null;render(true);p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});return;}iconOpen=false;go('install');},
+ minstall:function(){iconOpen=false;go('install');askInstall();},
+ geticon:function(){if(askInstall())return;
+  if(isInstalled()){if(!iconOpen)A.iconup();toast('האייקון כבר נמצא במכשיר הזה. כאן רואים איך מחליפים אייקון ישן.');return;}
+  var s=document.getElementById('isteps');s.classList.remove('hey');void s.offsetWidth;s.classList.add('hey');s.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+  toast(IS_IOS?'באייפון ובאייפד מוסיפים את האייקון בשלושת השלבים האלה.':'הדפדפן הזה לא פותח חלון התקנה. מוסיפים את האייקון לפי השלבים.');},
  mshare:function(){render(true);shareApp();},
  copylink:function(){copyLink();},
  sendlink:function(){shareApp();},
