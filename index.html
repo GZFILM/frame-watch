@@ -147,6 +147,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .vf .tag{position:absolute;z-index:3;left:18px;bottom:16px;font-size:13px;font-weight:800;color:var(--fg);
   background:var(--panel);padding:2px 8px;border-radius:6px;direction:ltr;display:flex;align-items:center;gap:6px}
 .vf .tag.take::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.letin{display:flex;gap:10px;align-items:center}.letin input{width:84px;flex:none;text-align:center;font-size:2rem;font-weight:800;padding:8px}.letin button{flex:1}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0;width:100%}
+.tiles>*{width:min(50px,calc((100% - 40px)/6));height:58px;min-height:0;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;font-style:normal;line-height:1}
+.tiles .lt{background:#FFE9C9;color:#160822;border:0;border-bottom:4px solid #C98F4A}.tiles .lt[disabled]{opacity:.22}
+.tiles .sl{background:transparent;border:2px dashed var(--accent);color:var(--accent)}.tiles .sl.on{border-style:solid;background:#FFE9C9;color:#160822}
+.xph{position:relative;overflow:hidden;width:100%;border-radius:12px;border:3px solid #FFF6EC;background:#000}.xph img{position:absolute;max-width:none;display:block;transition:width .9s ease,height .9s ease,left .9s ease,top .9s ease}
+.xph .xm{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}.xph.pick{cursor:crosshair}.xph.pick .xm{width:34px;height:34px;margin:-17px 0 0 -17px}
+.hide ul,.hide{margin:0}.hide li{margin:4px 0}.hide b{color:var(--accent);font-size:1.15em}
+@media (prefers-reduced-motion:reduce){.xph img{transition:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ladder figure,.sheet figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -500,7 +509,7 @@ function pk(){return !!P&&!P.end&&P.kind===kind;} function saveP(){if(P)P.at=Dat
    stations and clues (P.g), so it can go on even if the game was edited since. ARCH is the list of them, newest first. */
 var ARCH=[];
 function useP(){useKind(P.kind);if(P.g){P.g.pin=GS[P.kind].pin;G=P.g;}}
-function shiftP(ms){if(P.end)return;['start','t0','tEnd','qT','bOpen'].forEach(function(k){if(P[k])P[k]+=ms;});}
+function shiftP(ms){if(P.end)return;['start','t0','tEnd','qT','bOpen','tAt'].forEach(function(k){if(P[k])P[k]+=ms;});}
 function wake(){var gap=Date.now()-(P.at||Date.now());if(gap>1800000)shiftP(gap);}   // nobody touched the game for half an hour: the clock was standing still
 function meta(p){var g=p.g||GS[p.kind];return {id:p.id,kind:p.kind,name:p.name,kids:p.kids?p.kids.length:1,start:p.day||p.start,end:p.end||0,pos:p.pos,n:g.stations.length,score:p.score,shots:Object.keys(p.shots||{}).length};}
 function stash(){if(!P)return;wake();P.id=P.id||Date.now();P.day=P.day||P.start;if(!P.g)P.g=JSON.parse(JSON.stringify(GS[P.kind]));P.at=Date.now();ARCH.unshift(meta(P));save('a:'+P.id,P);delete mem['a:'+P.id];save('arch',ARCH);P=null;save('prog',null);}
@@ -543,15 +552,50 @@ function tmap(){var n=G.stations.length,W=800,ink='#4A2412',R='#E0402F',K='#0E11
   else if(i===P.pos)o+='<circle r="56" fill="#F0A94C" stroke="'+ink+'" stroke-width="6"/><text class="you" y="10" direction="rtl">אתם</text><g class="here">'+cor(80,30,9)+'</g>';
   else o+='<circle r="42" fill="#E6C58A" stroke="'+ink+'" stroke-width="5" stroke-dasharray="8 9"/><text class="tt" y="12">'+(i+1)+'</text>';
   o+='</g>';}
- var e=pts[n];o+='<g transform="translate('+e[0]+' '+(e[1]-56)+')">'+P0('M-38 -38L38 38M38 -38L-38 38','none','stroke="'+R+'" stroke-width="20" stroke-linecap="round"')+'<text class="tt" y="-82" direction="rtl">האוצר</text>'+(P.pos>=n?'<g class="here">'+cor(66,26,9)+'</g>':'')+'</g>';
+ var e=pts[n];o+='<g transform="translate('+e[0]+' '+(e[1]-56)+')">'+(P.w&&!P.open?'<text class="tt" y="30" style="font-size:96px">?</text>':P0('M-38 -38L38 38M38 -38L-38 38','none','stroke="'+R+'" stroke-width="20" stroke-linecap="round"'))+'<text class="tt" y="-82" direction="rtl">האוצר</text>'+(P.pos>=n?'<g class="here">'+cor(66,26,9)+'</g>':'')+'</g>';
  return '<svg class="tmap" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="מפת המסע. '+leftTxt()+'"><defs><radialGradient id="pm" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#FFF1CF"/><stop offset=".7" stop-color="#F0D199"/><stop offset="1" stop-color="#C98F4A"/></radialGradient></defs>'+o+'</svg>';}
 function leftTxt(){var r=G.stations.length-P.pos;return r<=0?'כל התחנות מאחוריכם. האוצר מחכה!':r===1?'נשארה תחנה אחת עד האוצר':'נשארו '+r+' תחנות עד האוצר';}
 function cur(){return P.order[P.pos];}
 function norm(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
 /* one-time approval code: the director's own device turns the shot number into a code, so the pupils never see the teacher PIN */
 function resp(c){var s=String(G.pin)+'#'+c,x=7;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))%1000003;return('00'+x%1000).slice(-3);}
-function timeUp(){if(!P||P.end||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
-function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bankV!==1){G.bankV=1;if(G.bonus.some(function(b){return has1(base().bonus,b.q);}))MORE_BO.forEach(function(a){if(!has1(G.bonus,a[0]))G.bonus.push(qo(a));});}if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
+function timeUp(){if(!P||P.end||P.tAt||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
+function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bankV!==1){G.bankV=1;if(G.bonus.some(function(b){return has1(base().bonus,b.q);}))MORE_BO.forEach(function(a){if(!has1(G.bonus,a[0]))G.bonus.push(qo(a));});}if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.way!=='letters')G.way='clues';if(G.word==null)G.word='הרפתקה';if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
+
+/* ---------- the letters game ----------
+   G.way==='letters': a letter is hidden in every station instead of a clue to the treasure. Letter i of G.word belongs to station i.
+   P.w = the letters of this game, P.got = stations whose letter is known, P.sp = the tiles the team put in the word, P.open = the word was solved.
+   G.tx = {img,w,h,x,y}: one wide photo of the hiding place and where in it the treasure is (0..1). It opens as a close-up and can be widened twice. */
+var FIN={'ם':'מ','ן':'נ','ץ':'צ','ף':'פ','ך':'כ'},ZN=['קלוז־אפ','מדיום שוט','לונג שוט'],WIDEN=5;
+function letters(w){return Array.from(String(w||'').replace(/[^0-9A-Za-z\u05D0-\u05EA]/g,''));}
+function fold(c){c=letters(c)[0]||'';return FIN[c]||c.toLowerCase();}
+function wordWhy(){var a=letters(G.word).length,n=G.stations.length;return a===n?'':'במילה יש '+a+' אותיות, ויש '+n+' תחנות. צריך מילה של '+n+' אותיות.';}
+function notReady(){return G.way!=='letters'?'':wordWhy()||(G.tx&&G.tx.img?'':'חסרה תמונה של מקום האוצר.');}
+function wordStat(){var y=wordWhy(),l=letters(G.word);if(y)return '<p class="msg">'+y+'</p>';
+ return '<p class="muted">כותבים כל אות על פתק, ומדביקים אותו חזק במקום:</p><ul class="hide">'+G.stations.map(function(s,i){return '<li>תחנה '+(i+1)+(s.where?', '+esc(s.where):'')+': <b>'+l[i]+'</b></li>';}).join('')+'</ul>';}
+function letNote(i){var l=letters(G.word);return wordWhy()||!l[i]?'':G.stations[i].type==='mission'?'נותנים למי שמחכה בתחנה פתק עם האות <b>'+l[i]+'</b>.':'מחביאים כאן פתק עם האות <b>'+l[i]+'</b>.';}
+/* the close-up is never cropped to less than 900 real pixels, so it stays sharp */
+function zmax(){return Math.max(1,Math.min(4,Math.min(G.tx.w,G.tx.h*4/3)/900));}
+function zpos(l){var t=G.tx,z=l===0?zmax():l===1?Math.sqrt(zmax()):1,c=function(p){return Math.max(0,Math.min(1-1/z,p-.5/z));};return {z:z,x:c(t.x),y:c(t.y)};}
+function zcss(l){var p=zpos(l);return 'width:'+p.z*100+'%;height:'+p.z*100+'%;left:'+-p.x*p.z*100+'%;top:'+-p.y*p.z*100+'%';}
+var XM='<svg class="xm" viewBox="0 0 40 40" style="left:LL%;top:TT%" aria-hidden="true"><path d="M7 7L33 33M33 7L7 33" stroke="#160822" stroke-width="11" stroke-linecap="round"/><path d="M7 7L33 33M33 7L7 33" stroke="#E0402F" stroke-width="7" stroke-linecap="round"/></svg>';
+function xph(l,mark,cls){var t=G.tx;return '<div class="xph '+(cls||'')+'" dir="ltr" style="aspect-ratio:'+t.w+'/'+t.h+'"><img alt="המקום שבו מוחבא האוצר" src="'+t.img+'" style="'+zcss(l)+'">'+(mark?XM.replace('LL',t.x*100).replace('TT',t.y*100):'')+'</div>';}
+function gotTiles(){var o='';P.order.forEach(function(si){o+=P.got[si]?'<i class="lt">'+esc(P.w[si])+'</i>':'<i class="sl">?</i>';});return '<div class="tiles" aria-label="האותיות שאספנו">'+o+'</div>';}
+function spell(){return P.sp.map(function(i){return fold(P.w[P.order[i]]);});}
+function wordDone(){if(P.sp.length<P.w.length)return false;return spell().join('')===P.w.map(fold).join('');}
+function openX(){P.open=1;P.zoom=0;saveP();go('hunt');msg='זאת המילה! האיקס נפתח.';msgGood=true;render();snd('treasure');}
+function huntL(){var h=slate();
+ if(P.tAt)return h+'<div class="card"><span class="tape">השוט האחרון</span><h2>אתם והאוצר</h2><div class="vf fit"><img alt="השוט שלכם עם האוצר" src="'+P.pending+'"></div><p class="big">רואים בשוט גם את הצוות וגם את האוצר?</p>'+
+  '<div class="row"><button class="ok" data-a="tok">כן, זה ראפ!</button><button class="cut" data-a="tredo">לא. מצלמים שוב</button></div><p class="muted small">השעון עצר ברגע הצילום. הבמאי בודק גם את השוט הזה.</p></div>';
+ if(!P.open){var sl='',ti='';P.w.forEach(function(_,i){var t=P.sp[i];sl+=t==null?'<i class="sl"></i>':'<button class="sl on" data-a="unput" data-v="'+i+'" aria-label="להוציא את האות '+esc(P.w[P.order[t]])+'">'+esc(P.w[P.order[t]])+'</button>';});
+  P.order.forEach(function(si,i){ti+='<button class="lt" data-a="put" data-v="'+i+'"'+(P.sp.indexOf(i)>=0?' disabled':'')+'>'+esc(P.w[si])+'</button>';});
+  return h+'<div class="card"><span class="tape">האותיות שאספתם</span><h2>איזו מילה מסתתרת כאן?</h2><p>סדרו את האותיות לפי הסדר הנכון. המילה תפתח את האיקס, ותראו איפה האוצר.</p><div class="tiles" aria-label="המילה">'+sl+'</div>'+message()+'<div class="tiles" aria-label="האותיות">'+ti+'</div>'+
+   '<button class="ghost" data-a="whelp">עזרה: לשים את האות הבאה במקום ('+WIDEN+' נקודות פחות)</button></div><div class="mapview"><h2>המפה שלנו</h2>'+tmap()+'</div>'+bonusCard()+'<button class="ghost" data-a="home">למסך הפתיחה</button>';}
+ var l=P.zoom||0,ok=G.tx&&G.tx.img;
+ return h+'<div class="card"><span class="tape">האיקס נפתח</span><h2>האוצר נמצא כאן</h2>'+message()+(ok?xph(l,l===2)+'<p class="shutlbl">'+ZN[l]+'</p>'+
+   (l<2?'<button class="wide" data-a="widen">להרחיב את הפריים ('+WIDEN+' נקודות פחות)</button>':'<p class="muted">האיקס מסמן איפה לחפש.</p>'):'<p class="big">התמונה של המקום חסרה. שאלו את הבמאי.</p>')+'</div>'+
+  '<div class="card"><span class="tape">משימת צילום אחרונה</span><p class="big">מצאתם? צלמו שוט של הצוות עם האוצר.</p><p class="muted">הצילום עוצר את השעון.</p><button class="shutter" data-a="tcam" aria-label="מצטלמים עם האוצר"><span></span></button><p class="shutlbl">מצאנו! מצטלמים</p></div>'+
+  '<div class="mapview"><h2>המפה שלנו</h2>'+tmap()+'</div>'+bonusCard()+'<button class="ghost" data-a="home">למסך הפתיחה</button>';}
 
 /* ---------- team turns ----------
    P.kids = names in the order of the draw, P.ic = the card each of them took. One turn per station, in card order, round and round.
@@ -560,6 +604,7 @@ var TOVER='זמן התור נגמר. מסיימים ומעבירים.';
 function shuffle(o){for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}return o;}
 function begin(names,ics){stash();var o=[];for(var i=0;i<G.stations.length;i++)o.push(i);
  P={kind:kind,name:tname.trim(),start:Date.now(),t0:Date.now(),score:0,bonus:{},shotPts:{},ok:{},order:shuffle(o),pos:0,stage:'go',takes:0,takesAll:0,wrong:0,shots:{},bad:[]};
+ if(G.way==='letters'){P.w=letters(G.word);P.got={};P.lw=0;P.sp=[];P.zoom=0;}
  if(names){P.kids=names;P.ic=ics;}deal();P.stage=first();DR=null;saveG();saveP();go('play');}   // saveG too: without a saved game the progress is thrown away when the page reloads
 function per(){var k=P.kids.length,n=G.stations.length;return k<=n?1:k<=2*n?2:3;}
 function part(){var p=per();return P.stage==='q'?0:P.stage==='go'?Math.max(0,p-2):p-1;}
@@ -604,9 +649,10 @@ V.how=function(){var lad='';
  return '<div class="card"><span class="tape">איך משחקים</span><h2>מהשאלה עד האוצר</h2><ol class="steps" style="max-width:none">'+
   ['עונים על שאלת קולנוע.','נפתח רמז למקום. מפענחים אותו והולכים לשם יחד.','מצלמים שם שוט בגודל שביקשו מכם.','כל שוט פותח רמז למקום שבו מוחבא האוצר.','מוצאים את האוצר ומקלידים את מילת הקוד שכתובה עליו.'].map(function(x,i){return '<li><span class="stepn">'+(i+1)+'</span><span>'+x+'</span></li>';}).join('')+
   '</ol><p class="muted">בסוף הבמאי בודק את השוטים. רק שוט שהוא מאשר מקבל נקודות.</p></div>'+
+  '<div class="card"><span class="tape">משחק האותיות</span><p>יש משחקים שבהם הבמאי מחביא אות בכל תחנה. אוספים את כל האותיות ומסדרים אותן למילה. המילה פותחת את האיקס, ורואים תמונה של המקום שבו מוחבא האוצר. מוצאים אותו ומצטלמים איתו.</p></div>'+
   '<div class="card"><span class="tape">ששת גדלי השוט</span><p class="muted">אותה דמות, אותו מקום. רק גודל השוט משתנה.</p><div class="ladder">'+lad+'</div></div>'+
   '<div class="card"><span class="tape">ניקוד</span><dl class="pts">'+[['הגעתם למקום',10],['תשובה נכונה בניסיון ראשון',10],['תשובה נכונה בניסיון שני',5],['שוט שהבמאי אישר',20],['השוט הצליח בטייק הראשון','+5'],['שאלת בונוס',5],['מציאת האוצר',50],['כל דקה שנשארה בשעון',1]].map(function(x){return '<dt>'+x[0]+'</dt><dd dir="ltr">'+x[1]+'</dd>';}).join('')+'</dl></div>'+
-  '<div class="card"><span class="tape">למי שמארגן את המשחק</span><p>לפני שמתחילים מחביאים אוצר, ועליו פתק עם מילת הקוד. את מילת הקוד, את התחנות ואת הרמזים רואים ומשנים ב"מצב במאי", בתפריט.</p></div>'+
+  '<div class="card"><span class="tape">למי שמארגן את המשחק</span><p>לפני שמתחילים מחביאים אוצר, ועליו פתק עם מילת הקוד. במשחק האותיות מחביאים גם אות בכל תחנה, ולא צריך פתק על האוצר. את הכול רואים ומשנים ב"מצב במאי", בתפריט.</p></div>'+
   '<button class="primary wide" data-a="home">הבנו, בוחרים משחק</button>';};
 
 V.team=function(){var resume=P&&!P.end,own=G.title&&G.title!=='פריים WATCH';
@@ -632,7 +678,8 @@ V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
  if(needPass())return h+passCard()+'<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="home">למסך הפתיחה</button></div>';
  h+=turnBar();
  if(st==='go')h+='<div class="card"><span class="tape">'+(s.type==='mission'?'את מי מחפשים?':'לאן הולכים?')+'</span>'+(s.img?'<div class="vf fit"><img alt="תמונת רמז" src="'+s.img+'"></div>':'')+'<p class="big">'+esc(s.clue)+'</p>'+
-   '<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. כשתגיעו, תקבלו משימת צילום.</p>'+message()+'<button class="primary wide" data-a="arrive">'+(s.type==='mission'?'מצאנו':'הגענו למקום')+'</button></div>';
+   (P.w?'<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. '+(s.type==='mission'?'מי שמחכה שם ייתן לכם אות.':'במקום מחכה פתק עם אות. קוראים אותה ומשאירים את הפתק לצוות הבא.')+'</p><label for="lett">איזו אות מצאתם?</label><div class="letin"><input id="lett" type="text" maxlength="1" autocomplete="off" autocapitalize="off"><button class="primary" data-a="arrive">זאת האות</button></div>'+message()+'<button class="ghost" data-a="lskip">'+(armed==='lskip'?'לחצו שוב: ממשיכים בלי הנקודות':'לא מצאנו את האות')+'</button></div>':
+   '<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. כשתגיעו, תקבלו משימת צילום.</p>'+message()+'<button class="primary wide" data-a="arrive">'+(s.type==='mission'?'מצאנו':'הגענו למקום')+'</button></div>');
  else if(st==='q'&&P.qT&&P.qT>Date.now())h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="big" style="text-align:center">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p>'+
    '<div class="score" id="qcount">'+Math.ceil((P.qT-Date.now())/1000)+'</div><p class="shutlbl">מוכנים?</p></div>';
  else if(st==='q'){var o='',z=qz();z.opts.forEach(function(x,i){if(x)o+='<button class="opt wide'+(P.bad&&P.bad.indexOf(i)>=0?' bad':'')+'" data-a="ans" data-v="'+i+'">'+esc(x)+'</button>';});
@@ -651,8 +698,8 @@ V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
      '<p class="muted small">השוט נשמר. בסוף המשחק הבמאי עובר על כל השוטים, ורק שוט שהוא מאשר מקבל נקודות.</p>';
    h+='</div>';}
  else if(st==='reward'){var lastOne=P.pos+1>=G.stations.length;
-   h+='<div class="card win"><span class="tape">חתיכת מפה '+(P.pos+1)+' מתוך '+G.stations.length+'</span><p class="msg good">'+esc(P.gain||'')+'</p>'+clueCard(P.pos,'רמז לאוצר')+
-   '<button class="primary wide" data-a="next">'+(lastOne?'יוצאים לחפש את האוצר':'לסצנה הבאה')+'</button></div>';}
+   h+='<div class="card win"><span class="tape">'+(P.w?'אות ':'חתיכת מפה ')+(P.pos+1)+' מתוך '+G.stations.length+'</span><p class="msg good">'+esc(P.gain||'')+'</p>'+(P.w?gotTiles():clueCard(P.pos,'רמז לאוצר'))+
+   '<button class="primary wide" data-a="next">'+(lastOne?(P.w?'מסדרים את האותיות למילה':'יוצאים לחפש את האוצר'):'לסצנה הבאה')+'</button></div>';}
  if(st!=='review')h+=bonusCard();
  if(st!=='reward'&&st!=='review')h+='<button class="wide" data-a="clues">המפה שלנו · '+leftTxt()+'</button>';
  return h+'<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="home">למסך הפתיחה</button></div>';};
@@ -660,7 +707,7 @@ V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
 V.timeup=function(){return slate()+'<div class="card"><span class="tape">קאט!</span><h2>הזמן נגמר</h2>'+
   '<p class="big">עצרו וחזרו אל הבמאי. רק הוא יכול לתת לכם זמן נוסף.</p>'+
   '<label for="tpin">קוד הבמאי<input class="pin" id="tpin" type="password" inputmode="numeric" autocomplete="off"></label>'+message()+
-  '<button class="primary wide" data-a="moretime">מאפסים את הטיימר וממשיכים</button></div>'+reviewCard()+(P.pos>0?'<div class="card">'+Array.apply(0,Array(P.pos)).map(function(_,i){return clueCard(i,'רמז '+(i+1));}).join('')+'</div>':'');};
+  '<button class="primary wide" data-a="moretime">מאפסים את הטיימר וממשיכים</button></div>'+reviewCard()+(P.pos>0&&!P.w?'<div class="card">'+Array.apply(0,Array(P.pos)).map(function(_,i){return clueCard(i,'רמז '+(i+1));}).join('')+'</div>':'');};
 V.demo=function(){var r=Math.max(0,30000-(Date.now()-D.t0)),h='<div class="slate" style="grid-template-columns:repeat(2,1fr)"><div class="cell"><div class="k">מצב</div><div class="v" style="direction:rtl">ניסיון</div></div>'+
   '<div class="cell"><div class="k'+(D.stage==='end'||D.stage==='reward'?'':' live')+'">נותר</div><div class="v'+(r<10000?' low':'')+'" id="dclock">'+fmt(D.stage==='reward'?D.left:r)+'</div></div></div>';
  if(D.stage==='end')return h+'<div class="card"><span class="tape">קאט!</span><h2>הזמן נגמר</h2><p class="big">ככה זה נשמע ונראה כשהזמן נגמר במשחק האמיתי. שם רק הבמאי יכול לתת זמן נוסף.</p><button class="primary wide" data-a="home">חזרה למסך הפתיחה</button></div>';
@@ -679,13 +726,15 @@ V.check=function(){var h='<div class="row" style="justify-content:space-between"
    '<div class="stack"><span class="eyebrow">'+SH[s.shot].n+' נראה כך</span>'+fig(s.shot)+'</div></div><p>'+esc(s.task)+'</p>'+
    '<div class="row"><button class="'+(k===true?'ok':'')+'" data-a="mark" data-v="'+si+':1" aria-pressed="'+(k===true)+'">✓ מאושר, '+P.shotPts[si]+' נקודות</button>'+
    '<button class="'+(k===false?'cut':'')+'" data-a="mark" data-v="'+si+':0" aria-pressed="'+(k===false)+'">✗ לא מאושר</button></div></div>';});
+ if(P.shots.t){var tk=P.ok.t;h+='<div class="card"><span class="tape">השוט האחרון · הצוות והאוצר</span><div class="vf fit"><img alt="הצוות עם האוצר" src="'+P.shots.t+'"></div><p>רואים בשוט את הצוות ואת האוצר?</p><div class="row"><button class="'+(tk===true?'ok':'')+'" data-a="mark" data-v="t:1" aria-pressed="'+(tk===true)+'">✓ מאושר, '+P.shotPts.t+' נקודות</button><button class="'+(tk===false?'cut':'')+'" data-a="mark" data-v="t:0" aria-pressed="'+(tk===false)+'">✗ לא מאושר</button></div></div>';}
  return h+'<button class="primary wide" data-a="resume">סיימתי לבדוק</button>';};
 V.clues=function(){var h=slate()+'<div class="mapview"><h2>המפה שלנו</h2><p class="muted">'+leftTxt()+'</p>'+tmap()+'</div>'+
   '<button class="primary wide" data-a="resume">חזרה לסצנה</button>';
- if(P.pos>0){h+='<div class="card"><span class="tape">הרמזים לאוצר שאספנו</span>';for(var i=0;i<P.pos;i++)h+=clueCard(i,'רמז '+(i+1));h+='</div><button class="wide" data-a="resume">חזרה לסצנה</button>';}
+ if(P.w)h+='<div class="card"><span class="tape">האותיות שאספנו</span>'+gotTiles()+'</div>';
+ else if(P.pos>0){h+='<div class="card"><span class="tape">הרמזים לאוצר שאספנו</span>';for(var i=0;i<P.pos;i++)h+=clueCard(i,'רמז '+(i+1));h+='</div><button class="wide" data-a="resume">חזרה לסצנה</button>';}
  return h;};
 
-V.hunt=function(){var h=slate()+'<div class="card"><span class="tape">הסצנה האחרונה</span><h2>מצאו את האוצר</h2>'+
+V.hunt=function(){if(P.w)return huntL();var h=slate()+'<div class="card"><span class="tape">הסצנה האחרונה</span><h2>מצאו את האוצר</h2>'+
   '<p>יש לכם את כל הרמזים, מהפרט הקטן ביותר ועד התמונה הרחבה. על האוצר כתובה מילת קוד.</p>'+
   '<label for="code">מילת הקוד שעל האוצר<input id="code" type="text" autocomplete="off"></label>'+message()+
   '<button class="primary wide" data-a="code">מצאנו!</button></div><div class="card">';
@@ -693,6 +742,7 @@ V.hunt=function(){var h=slate()+'<div class="card"><span class="tape">הסצנה
  return h+'</div><div class="mapview"><h2>המפה שלנו</h2>'+tmap()+'</div>'+bonusCard()+'<button class="ghost" data-a="home">למסך הפתיחה</button>';};
 
 V.done=function(){var sh='';P.order.forEach(function(si,i){if(P.shots[si])sh+='<figure><div class="vf"><img alt="" src="'+P.shots[si]+'"></div><figcaption>סצנה '+(i+1)+' · '+SH[G.stations[si].shot].n+'</figcaption></figure>';});
+ if(P.shots.t)sh+='<figure><div class="vf"><img alt="" src="'+P.shots.t+'"></div><figcaption>השוט האחרון · הצוות והאוצר</figcaption></figure>';
  return slate()+'<div class="card win"><span class="tape">זה ראפ!</span><h2>'+(P.name?esc(P.name)+': מצאתם את האוצר':'מצאתם את האוצר')+'</h2><div class="score">'+total()+'</div><p class="shutlbl">נקודות'+(waiting()?', ועוד '+waiting()+' מחכות לבדיקת הבמאי.':'. הבמאי בדק את השוטים.')+'</p>'+
   '<div class="stats"><div><b>'+fmt(P.end-P.start)+'</b>זמן</div><div><b>'+P.takesAll+'</b>טייקים</div><div><b>'+Object.keys(P.bonus).filter(function(k){return P.bonus[k];}).length+'/'+Math.min(blist().length,(+G.perSt||0)*G.stations.length)+'</b>שאלות בונוס</div></div></div>'+
   '<div class="card"><h2>דף הקונטקטים שלכם</h2><p class="muted">כל השוטים שצילמתם בדרך, לפי הסדר. יחד הם מספרים את המסע.</p><div class="sheet">'+sh+'</div></div>'+reviewCard()+
@@ -702,20 +752,27 @@ V.gate=function(){return '<div class="card"><h2>מצב במאי</h2><label for="
   '<p class="muted small">הקוד ההתחלתי הוא 1234. אפשר לשנות אותו בפנים.</p>'+message()+
   '<div class="row"><button class="primary" data-a="enter">כניסה</button><button class="ghost" data-a="home">חזרה</button></div></div>';};
 
-V.edit=function(){var h='<div class="row" style="justify-content:space-between"><h2>הגדרות המשחק</h2><button class="primary" data-a="home">סיימתי</button></div>'+
+V.edit=function(){var L=G.way==='letters',h='<div class="row" style="justify-content:space-between"><h2>הגדרות המשחק</h2><button class="primary" data-a="home">סיימתי</button></div>'+
  '<div class="card"><span class="eyebrow">איזה משחק עורכים?</span><div class="seg">'+['any','school'].map(function(k){return '<button data-a="ekind" data-v="'+k+'" class="'+(kind===k?'sel':'')+'" aria-pressed="'+(kind===k)+'">'+KINDS[k].n+'</button>';}).join('')+'</div><p class="muted small">לכל משחק תחנות, רמזים והגדרות משלו. קוד הבמאי משותף לשניהם.</p></div>'+
  '<div class="card"><label>שם האירוע (לא חובה)<input type="text" id="e-title" data-f="title" maxlength="40" placeholder="למשל: יום ההולדת של נועה" value="'+esc(G.title==='פריים WATCH'?'':G.title)+'"></label><p class="muted small">השם מופיע לילדים במסך שבו הם כותבים את שם הצוות.</p>'+
  '<div class="two"><label>קוד הבמאי<input type="text" id="e-pin" data-f="pin" inputmode="numeric" value="'+esc(G.pin)+'"></label>'+
- '<label>מילת הקוד שעל האוצר<input type="text" id="e-code" data-f="code" value="'+esc(G.code)+'"></label></div>'+
+ (L?'':'<label>מילת הקוד שעל האוצר<input type="text" id="e-code" data-f="code" value="'+esc(G.code)+'"></label>')+'</div>'+
  '<div class="two"><label>זמן המשחק בדקות (0 = בלי הגבלה)<input type="text" id="e-min" data-f="minutes" data-n="1" inputmode="numeric" value="'+esc(G.minutes)+'"></label>'+
  '<div class="stack" style="justify-content:flex-end"><button data-a="resett">איפוס הטיימר בטאבלט הזה</button></div></div>'+(view==='edit'&&msg?message():'')+
  '<label>מי קובע את זמן המשחק?<select id="e-tp" data-f="timePick"><option value="team"'+(G.timePick==='team'?' selected':'')+'>גם הצוות, לפני שמתחילים</option><option value="teacher"'+(G.timePick==='teacher'?' selected':'')+'>רק אני, כאן במצב במאי</option></select></label>'+
- '<p class="muted small"><b>קוד הבמאי</b> הוא רק שלכם: נכנסים איתו למצב במאי, בודקים איתו את השוטים ונותנים איתו עוד זמן. את השוטים בודקים בטאבלט של הצוות, בסוף המשחק. <b>מילת הקוד</b> כתובה על פתק שמדביקים לאוצר, והילדים מקלידים אותה כשמצאו אותו.</p></div>'+
- '<p class="muted">כל טאבלט מערבב את סדר התחנות בעצמו, כך שהצוותים לא הולכים זה אחרי זה. רמזי האוצר נחשפים תמיד באותו סדר, מהקרוב אל הרחב.</p>';
+ '<p class="muted small"><b>קוד הבמאי</b> הוא רק שלכם: נכנסים איתו למצב במאי, בודקים איתו את השוטים ונותנים איתו עוד זמן. את השוטים בודקים בטאבלט של הצוות, בסוף המשחק.'+(L?'':' <b>מילת הקוד</b> כתובה על פתק שמדביקים לאוצר, והילדים מקלידים אותה כשמצאו אותו.')+'</p></div>'+
+ '<div class="card"><h2>איך מגיעים לאוצר?</h2><label>בוחרים דרך<select id="e-way" data-f="way"><option value="clues"'+(L?'':' selected')+'>רמז לאוצר בכל תחנה</option><option value="letters"'+(L?' selected':'')+'>אות בכל תחנה, והמילה פותחת את האיקס</option></select></label>'+
+ (L?'<label>המילה<input type="text" id="e-word" data-f="word" autocomplete="off" value="'+esc(G.word)+'"></label><div id="wstat">'+wordStat()+'</div>'+
+  '<h3>התמונה של מקום האוצר</h3><p class="muted">מצלמים לונג שוט רחב של המקום, עם הרבה פרטים מסביב. המשחק פותח אותו לצוות כקלוז־אפ, ומי שנתקע מרחיב את הפריים. את האוצר עצמו לא רואים בתמונה.</p>'+
+  (G.tx&&G.tx.img?'<p><b>לוחצים על התמונה, בדיוק במקום שבו האוצר:</b></p>'+xph(2,true,'pick')+(zmax()<2?'<p class="msg">התמונה קטנה, ולכן הקלוז־אפ כמעט לא יהיה קרוב. עדיף לצלם במצלמה של הטלפון ולבחור את התמונה המקורית. תמונה שעברה בוואטסאפ קטנה מדי.</p>':'')+
+   '<p class="muted">ככה הצוות יראה אותה בהתחלה:</p>'+xph(0,false):'<p class="msg">עוד אין תמונה. בלי תמונה אי אפשר להתחיל את המשחק.</p>')+
+  '<div class="row"><button data-a="txcam">מצלמים עכשיו</button><button data-a="txpick">בוחרים מהגלריה</button>'+(G.tx&&G.tx.img?'<button class="ghost" data-a="txdel">הסרת התמונה</button>':'')+'</div>':
+  '<p class="muted small">את הרמזים כותבים למטה, אחרי התחנות.</p>')+'</div>'+
+ '<p class="muted">כל טאבלט מערבב את סדר התחנות בעצמו, כך שהצוותים לא הולכים זה אחרי זה. '+(L?'לכן כל צוות אוסף את האותיות בסדר אחר.':'רמזי האוצר נחשפים תמיד באותו סדר, מהקרוב אל הרחב.')+'</p>';
  G.stations.forEach(function(s,i){var p='stations.'+i+'.',so='',ao='',ms=s.type==='mission';
   Object.keys(SH).forEach(function(k){so+='<option value="'+k+'"'+(s.shot===k?' selected':'')+'>'+SH[k].n+'</option>';});
   for(var j=0;j<3;j++)ao+='<option value="'+j+'"'+(s.ans===j?' selected':'')+'>תשובה '+(j+1)+'</option>';
-  h+='<fieldset><legend>תחנה '+(i+1)+'</legend>'+
+  h+='<fieldset><legend>תחנה '+(i+1)+'</legend>'+(L?'<p class="hide" id="sl'+i+'">'+letNote(i)+'</p>':'')+
   '<div class="two"><label>סוג התחנה<select id="s'+i+'y" data-f="'+p+'type"><option value="shot"'+(!ms?' selected':'')+'>צילום שוט</option><option value="mission"'+(ms?' selected':'')+'>משימה אצל אדם (למשל מורה)</option></select></label>'+
   (ms?'<label>קוד הצלחה<input type="text" id="s'+i+'m" data-f="'+p+'mcode" autocomplete="off" value="'+esc(s.mcode||'')+'"></label></div><p class="muted small">את הקוד נותנים רק למי שמחכה בתחנה. כשהילדים הצליחו במשימה, הוא מקליד אותו בטאבלט שלהם. בלי קוד כאן, רק קוד הבמאי יאשר את המשימה.</p>':
    '<label>גודל השוט<select id="s'+i+'s" data-f="'+p+'shot">'+so+'</select></label></div>')+
@@ -729,11 +786,12 @@ V.edit=function(){var h='<div class="row" style="justify-content:space-between">
   '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="s'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="'+p+'opts.'+j+'" value="'+esc(s.opts[j])+'">';}).join('')+'</div>'+
   '<label>התשובה הנכונה<select id="s'+i+'a" data-f="'+p+'ans" data-n="1">'+ao+'</select></label>'+
   (G.stations.length>1?'<button class="ghost" data-a="delst" data-v="'+i+'">'+(armed==='del'+i?'לחצו שוב למחיקה':'מחיקת התחנה')+'</button>':'')+'</fieldset>';});
- h+='<button data-a="addst">הוספת תחנה</button><h2>רמזי האוצר</h2><p class="msg">'+(kind==='any'?'המשפטים כאן הם דוגמה. הם מתאימים רק אם מחביאים את האוצר מתחת לספסל שליד עץ גדול. מחביאים במקום אחר? החליפו כל רמז בתמונה או במשפט משלכם.':'המשפטים שכתובים כאן עכשיו הם דוגמה שהמצאתי. המשחק לא יודע איפה האוצר שלכם: החליפו כל רמז בתמונה או במשפט משלכם.')+'</p>'+
+ h+='<button data-a="addst">הוספת תחנה</button>';
+ if(!L){h+='<h2>רמזי האוצר</h2><p class="msg">'+(kind==='any'?'המשפטים כאן הם דוגמה. הם מתאימים רק אם מחביאים את האוצר מתחת לספסל שליד עץ גדול. מחביאים במקום אחר? החליפו כל רמז בתמונה או במשפט משלכם.':'המשפטים שכתובים כאן עכשיו הם דוגמה שהמצאתי. המשחק לא יודע איפה האוצר שלכם: החליפו כל רמז בתמונה או במשפט משלכם.')+'</p>'+
  '<p class="muted">כל שוט מאושר חושף את הרמז הבא, לפי הסדר. כל רמז יכול להיות טקסט, תמונה, או שניהם. אם בחרתם בתמונות, התחילו מהקרוב ביותר וסיימו ברחב ביותר.</p>';
  G.clues.forEach(function(c,i){h+='<fieldset><legend>רמז '+(i+1)+'</legend>'+(c.img?'<div class="vf fit"><img alt="" src="'+c.img+'"></div>':'')+
   '<label>טקסט הרמז (אפשר טקסט בלבד, תמונה בלבד, או שניהם)<textarea id="c'+i+'t" data-f="clues.'+i+'.text">'+esc(c.text)+'</textarea></label>'+
-  '<div class="row"><button data-a="cluecam" data-v="'+i+'">מצלמים עכשיו</button><button data-a="cluepick" data-v="'+i+'">בוחרים מהגלריה</button>'+(c.img?'<button class="ghost" data-a="cluedel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div></fieldset>';});
+  '<div class="row"><button data-a="cluecam" data-v="'+i+'">מצלמים עכשיו</button><button data-a="cluepick" data-v="'+i+'">בוחרים מהגלריה</button>'+(c.img?'<button class="ghost" data-a="cluedel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div></fieldset>';});}
  h+='<h2>שאלות בונוס</h2><p class="muted">בכל תחנה נפתחות כמה שאלות מהרשימה, ויש ניסיון אחד לכל שאלה. בכל משחק חדש הסדר מתערבב. אם השאלות ברשימה נגמרות, בתחנות האחרונות לא יופיע בונוס.</p>'+
  '<label>כמה שאלות בונוס בכל תחנה (0 = בלי בונוס)<input type="text" id="e-per" data-f="perSt" data-n="1" inputmode="numeric" value="'+esc(G.perSt)+'" style="max-width:120px"></label>'+
  '<label>כמה שניות יש לכל שאלת בונוס (0 = בלי שעון)<input type="text" id="e-bsec" data-f="bSec" data-n="1" inputmode="numeric" value="'+esc(G.bSec)+'" style="max-width:120px"></label>';
@@ -757,7 +815,7 @@ var IC={team:'M6 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 20v-2a6 6 0 0 1 12 0v2M15 5.200
  x:'M3 20c2-5 6-3 8-7M14 4l6 6M20 4l-6 6',star:'M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z',
  bell:'M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',cup:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8',flag:'M5 21V4h11l-2 4 2 4H5'};
 var ICMAP=[['כמה ילדים','team'],['הגרלה','star'],['מעבירים','team'],['מתחילים','clap'],['איך משחקים','map'],['גדלי השוט','frame'],['ניקוד','star'],['מי שמארגן','pin'],['כמה זמן','clock'],['שאלת קולנוע','q'],['לאן הולכים','pin'],['את מי מחפשים','pin'],
- ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['המפה שלנו','map'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
+ ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['המפה שלנו','map'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x'],['האיקס','x'],['השוט האחרון','cam'],['אות','star']];
 function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
 function brand(){return '<div class="brand">G.Z <b>a</b>LAB<small>v'+APP_VERSION+'</small></div>';}
@@ -769,7 +827,7 @@ var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
- {v:'39',d:'04.12.2026',items:['מצב במאי ברור יותר: בכל תחנה מופיעים רק השדות שלה, ויש הסבר לכל קוד']},
+ {v:'39',d:'04.12.2026',items:['מצב במאי ברור יותר: בכל תחנה מופיעים רק השדות שלה, ויש הסבר לכל קוד','משחק חדש במצב במאי: אות מוחבאת בכל תחנה, המילה פותחת את האיקס, ובסוף מצטלמים עם האוצר']},
  {v:'38',d:'04.12.2026',items:['הילדה במסך הפתיחה מצביעה ביד ימין']},
  {v:'37',d:'04.12.2026',items:['אייקון חדש: המגדל והשמש. איך מחליפים אייקון ישן? בתפריט, "הורדת האייקון לטלפון"','נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל','"מצב מורה" נקרא עכשיו "מצב במאי"']},
  {v:'36',d:'04.12.2026',items:['נוגעים בילדים במסך הפתיחה, וכל אחד זז אחרת','מסך הפתיחה עבר ליום: שמיים כחולים ושמש','חמש הנקודות הגדולות בשביל: גשם, שקיעה, ברקים, ילד במגלשה וגיבור מעופף','כפתור "הורדת האייקון" בדף ההורדה']},
@@ -885,7 +943,7 @@ function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return 
 
 /* ---------- actions ---------- */
 var A={
- start:function(){if(!kidsN){snd('bad');msg='בחרו קודם כמה ילדים בצוות.';msgGood=false;render(true);return;}
+ start:function(){var nr=notReady();if(nr){snd('bad');msg='הבמאי עוד לא סיים להכין את המשחק. '+nr;msgGood=false;render(true);return;}if(!kidsN){snd('bad');msg='בחרו קודם כמה ילדים בצוות.';msgGood=false;render(true);return;}
   if(kidsN===1){begin();return;}DR={n:kidsN,sel:[],order:null,names:CARDS.map(function(){return '';})};go('draw');},
  kids:function(v){kidsN=+v;render(true);},
  pickc:function(v){var i=DR.sel.indexOf(+v);if(i>=0)DR.sel.splice(i,1);else if(DR.sel.length<DR.n){DR.sel.push(+v);snd('good');}render(true);},
@@ -901,7 +959,22 @@ var A={
  adel:function(v){if(!arm('adel'+v))return;if(v==='0'){P=null;save('prog',null);}else{ARCH=ARCH.filter(function(m){return String(m.id)!==v;});save('arch',ARCH);save('a:'+v,null);}render(true);toast('המשחק נמחק.');},
  tf:function(){TX.f=!TX.f;snd('shutter');txShow('f','.t1');},
  te:function(){TX.e=!TX.e;snd('tick');txShow('e','.t2');if(TX.e)look(0,0);},
- arrive:function(){P.score+=10;P.stage='shoot';saveP();go('play');msg='הגעתם! קיבלתם 10 נקודות.';msgGood=true;render();snd('good');},
+ arrive:function(){if(P.w){var v=fold(document.getElementById('lett').value);if(v!==fold(P.w[cur()])){snd('bad');if(v)P.lw=(P.lw||0)+1;saveP();msg=v?'זאת לא האות שמוחבאת כאן. אתם במקום הנכון?':'כתבו את האות שמצאתם.';msgGood=false;render(true);return;}
+   var g=P.lw?P.lw===1?5:0:10;P.score+=g;P.got[cur()]=1;P.stage='shoot';saveP();go('play');msg='מצאתם את האות '+P.w[cur()]+'!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();snd('good');return;}
+  P.score+=10;P.stage='shoot';saveP();go('play');msg='הגעתם! קיבלתם 10 נקודות.';msgGood=true;render();snd('good');},
+ lskip:function(){if(!arm('lskip'))return;P.got[cur()]=1;P.stage='shoot';saveP();go('play');msg='האות כאן היא '+P.w[cur()]+'. הפעם בלי נקודות.';msgGood=true;render();},
+ put:function(v){if(P.sp.indexOf(+v)>=0||P.sp.length>=P.w.length)return;P.sp.push(+v);if(wordDone()){openX();return;}if(P.sp.length===P.w.length){snd('bad');msg='עוד לא. לחצו על אות במילה כדי להוציא אותה, ונסו סדר אחר.';msgGood=false;}saveP();render(true);},
+ unput:function(v){P.sp.splice(+v,1);saveP();render(true);},
+ whelp:function(){var w=P.w.map(fold),s=spell(),k=0;while(k<s.length&&s[k]===w[k])k++;P.sp=P.sp.slice(0,k);
+  for(var i=0;i<P.order.length;i++)if(P.sp.indexOf(i)<0&&fold(P.w[P.order[i]])===w[k]){P.sp.push(i);break;}
+  P.score=Math.max(0,P.score-WIDEN);if(wordDone())openX();else{saveP();render(true);}},
+ widen:function(){var o=P.zoom||0;P.zoom=Math.min(2,o+1);P.score=Math.max(0,P.score-WIDEN);saveP();render(true);var im=app.querySelector('.xph img');if(im&&!calm){im.style.cssText=zcss(o)+';transition:none';void im.offsetWidth;im.style.cssText=zcss(P.zoom);}},
+ tcam:function(){openCam('tre','האוצר');},
+ tredo:function(){P.tAt=0;P.pending='';saveP();go('hunt');},
+ tok:function(){var end=P.tAt;P.shots.t=P.pending;P.shotPts.t=50+(+G.minutes?Math.max(0,Math.floor((G.minutes*60000-(end-P.t0))/60000)):0);delete P.ok.t;P.pending='';P.tAt=0;P.end=end;saveP();go('done');snd('treasure');},
+ txcam:function(){camFor={tx:1};document.getElementById('cam').click();},
+ txpick:function(){camFor={tx:1};document.getElementById('pick').click();},
+ txdel:function(){G.tx=null;saveG();render(true);},
  ans:function(v){var s=qz();if(+v===s.ans){var g=P.bad.length===0?10:P.bad.length===1?5:0;P.score+=g;snd('good');P.stage='go';P.bad=[];P.lastB=null;saveP();go('play');msg='נכון מאוד!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();}
   else{snd('bad');P.wrong++;P.bad.push(+v);saveP();msg='לא מדויק. נסו שוב.';msgGood=false;render(true);}},
  hint:function(){P.hint=true;saveP();render(true);},
@@ -909,7 +982,7 @@ var A={
  retake:function(){P.checked=false;P.pending='';P.stage='shoot';saveP();go('play');},
  approve:function(){
   snd('win');var g=20+(P.takes===1?5:0);P.shotPts[cur()]=g;delete P.ok[cur()];P.gain='השוט נשמר. '+g+' נקודות מחכות לבדיקת הבמאי בסוף.';P.lastB=null;P.shots[cur()]=P.pending;P.pending='';P.checked=false;P.stage='reward';saveP();go('play');},
- next:function(){P.bAt=0;P.pos++;P.takes=0;P.hint=false;P.stage=P.pos>=G.stations.length?'go':first();saveP();go(P.pos>=G.stations.length?'hunt':'play');},
+ next:function(){P.bAt=0;P.lw=0;P.pos++;P.takes=0;P.hint=false;P.stage=P.pos>=G.stations.length?'go':first();saveP();go(P.pos>=G.stations.length?'hunt':'play');},
  clues:function(){go('clues');},
  check0:function(){var e=document.getElementById('cpin');if(String(G.pin)&&(!e||e.value.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק הבמאי בודק את השוטים.';msgGood=false;render(true);return;}useP();go('check');},
  mark:function(v){var a=v.split(':');P.ok[a[0]]=a[1]==='1';saveP();snd(a[1]==='1'?'good':'click');render(true);},
@@ -920,7 +993,7 @@ var A={
  mins:function(v){G.minutes=+v;armed='';saveG();render(true);},
  mdone:function(){var s=G.stations[cur()],p=document.getElementById('mcode').value;if(!norm(p)||(norm(p)!==norm(s.mcode)&&p.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק מי שנמצא בתחנה מאשר את המשימה.';msgGood=false;render(true);return;}
   snd('win');P.score+=20;P.gain='המשימה הצליחה! קיבלתם 20 נקודות.';P.lastB=null;P.stage='reward';saveP();go('play');},
- mskip:function(){if(!arm('mskip'))return;P.gain='הפעם בלי נקודות, אבל הרמז שלכם.';P.lastB=null;P.stage='reward';saveP();go('play');},
+ mskip:function(){if(!arm('mskip'))return;P.gain=P.w?'הפעם בלי נקודות, אבל האות שלכם.':'הפעם בלי נקודות, אבל הרמז שלכם.';P.lastB=null;P.stage='reward';saveP();go('play');},
  stcam:function(v){openCam({st:+v},'');},
  stpick:function(v){camFor={st:+v};document.getElementById('pick').click();},
  stdel:function(v){G.stations[+v].img='';saveG();render(true);},
@@ -969,21 +1042,25 @@ var A={
  newverx:function(){seenNow();render(true);}
 };
 app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;intro=false;var a=b.getAttribute('data-a');
- if(a!==armed.replace(/\d+$/,'')&&['delst','delbq','resetp','resetg','mskip','adel'].indexOf(a)<0)armed='';if(a!=='menu')menuOpen=false;msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
+ if(a!==armed.replace(/\d+$/,'')&&['delst','delbq','resetp','resetg','mskip','adel','lskip'].indexOf(a)<0)armed='';if(a!=='menu')menuOpen=false;msg='';cue='click';A[a](b.getAttribute('data-v'));play(cue);});
 app.addEventListener('input',function(e){if(e.target.id==='tname'){tname=e.target.value;return;}
  if(DR&&e.target.hasAttribute('data-kid')){DR.names[+e.target.getAttribute('data-kid')]=e.target.value;return;}
  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!unlocked)return;
  var parts=f.split('.'),o=G;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];
- o[parts[parts.length-1]]=e.target.getAttribute('data-n')?(+e.target.value||0):e.target.value;saveG();});
+ o[parts[parts.length-1]]=e.target.getAttribute('data-n')?(+e.target.value||0):e.target.value;saveG();
+ if(f==='word'||/[.]where$/.test(f)){var ws=document.getElementById('wstat');if(ws){ws.innerHTML=wordStat();G.stations.forEach(function(_,i){var n=document.getElementById('sl'+i);if(n)n.innerHTML=letNote(i);});}}});
+/* the director touches the photo to mark where the treasure is */
+app.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.xph.pick');if(!b||!unlocked||!G.tx)return;var r=b.getBoundingClientRect(),q=function(v){return Math.max(0,Math.min(1,v));};
+ G.tx.x=q((e.clientX-r.left-b.clientLeft)/b.clientWidth);G.tx.y=q((e.clientY-r.top-b.clientTop)/b.clientHeight);saveG();render(true);play('tick');});
 /* another station type has other fields */
-app.addEventListener('change',function(e){if(view!=='edit'||!unlocked||!/^stations[.][0-9]+[.]type$/.test(e.target.getAttribute('data-f')||''))return;var id=e.target.id;render(true);var n=document.getElementById(id);if(n)n.focus({preventScroll:true});});
+app.addEventListener('change',function(e){if(view!=='edit'||!unlocked||!/^(way|stations[.][0-9]+[.]type)$/.test(e.target.getAttribute('data-f')||''))return;var id=e.target.id;render(true);var n=document.getElementById(id);if(n)n.focus({preventScroll:true});});
 app.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
- var m={cpin:'check0',gpin:'enter',code:'code',tpin:'moretime',mcode:'mdone'}[e.target.id];if(m){e.preventDefault();cue='';A[m]();play(cue);}});
+ var m={cpin:'check0',gpin:'enter',code:'code',tpin:'moretime',mcode:'mdone',lett:'arrive'}[e.target.id];if(m){e.preventDefault();cue='';A[m]();play(cue);}});
 
 /* ---------- photos: shrink before storing so the tablet does not fill up ---------- */
-function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
-  var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};im.onerror=function(){cb('');};im.src=r.result;};
+function shrink(file,cb,big){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+  var m=big?3200:1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',big?.82:.72),c.width,c.height);};im.onerror=function(){cb('');};im.src=r.result;};
  r.onerror=function(){cb('');};r.readAsDataURL(file);}
 /* ---------- the gate is alive ----------
    TX: which word is turned over (f = the word "פריים" is a frame, e = WATCH is eyes). It turns back by itself. FP = where the focus frame was dragged to */
@@ -1059,11 +1136,13 @@ $('camfb').addEventListener('click',function(){camClose();$('cam').click();});
 $('camshoot').addEventListener('click',function(){var v=$('camv');if(!v.videoWidth)return;var k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.78);play('shutter');camClose();gotPhoto(d);});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&!$('camui').hidden)camClose();});
-function onPhoto(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;shrink(f,gotPhoto);}
-function gotPhoto(d){
+function onPhoto(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;shrink(f,gotPhoto,!!(camFor&&camFor.tx));}
+function gotPhoto(d,w,hh){
   if(!d){msg='לא הצלחנו לקרוא את התמונה. נסו שוב.';msgGood=false;render(true);return;}
   if(camFor==='demo'){if(D&&D.stage!=='end'){D.img=d;D.takes++;D.stage='review';go('demo');}}
   else if(camFor==='shot'){P.pending=d;P.checked=false;P.chal=10+Math.floor(Math.random()*90);P.takes++;P.takesAll++;P.stage='review';saveP();go('play');}
+  else if(camFor==='tre'){P.pending=d;P.tAt=Date.now();saveP();go('hunt');}
+  else if(camFor&&camFor.tx){G.tx={img:d,w:w,h:hh,x:.5,y:.5};saveG();render(true);}
   else if(camFor&&camFor.st!=null&&G.stations[camFor.st]){G.stations[camFor.st].img=d;saveG();render(true);}
   else if(camFor&&G.clues[camFor.clue]){var c=G.clues[camFor.clue],ex=defaults(kind).clues.map(function(x){return x.text;});c.img=d;if(ex.indexOf(c.text)>=0)c.text='';saveG();render(true);}}
 document.getElementById('cam').addEventListener('change',onPhoto);
