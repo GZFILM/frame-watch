@@ -704,26 +704,26 @@ V.gate=function(){return '<div class="card"><h2>מצב במאי</h2><label for="
 
 V.edit=function(){var h='<div class="row" style="justify-content:space-between"><h2>הגדרות המשחק</h2><button class="primary" data-a="home">סיימתי</button></div>'+
  '<div class="card"><span class="eyebrow">איזה משחק עורכים?</span><div class="seg">'+['any','school'].map(function(k){return '<button data-a="ekind" data-v="'+k+'" class="'+(kind===k?'sel':'')+'" aria-pressed="'+(kind===k)+'">'+KINDS[k].n+'</button>';}).join('')+'</div><p class="muted small">לכל משחק תחנות, רמזים והגדרות משלו. קוד הבמאי משותף לשניהם.</p></div>'+
- '<div class="card"><label>שם המשחק<input type="text" id="e-title" data-f="title" value="'+esc(G.title)+'"></label>'+
+ '<div class="card"><label>שם האירוע (לא חובה)<input type="text" id="e-title" data-f="title" maxlength="40" placeholder="למשל: יום ההולדת של נועה" value="'+esc(G.title==='פריים WATCH'?'':G.title)+'"></label><p class="muted small">השם מופיע לילדים במסך שבו הם כותבים את שם הצוות.</p>'+
  '<div class="two"><label>קוד הבמאי<input type="text" id="e-pin" data-f="pin" inputmode="numeric" value="'+esc(G.pin)+'"></label>'+
  '<label>מילת הקוד שעל האוצר<input type="text" id="e-code" data-f="code" value="'+esc(G.code)+'"></label></div>'+
  '<div class="two"><label>זמן המשחק בדקות (0 = בלי הגבלה)<input type="text" id="e-min" data-f="minutes" data-n="1" inputmode="numeric" value="'+esc(G.minutes)+'"></label>'+
  '<div class="stack" style="justify-content:flex-end"><button data-a="resett">איפוס הטיימר בטאבלט הזה</button></div></div>'+(view==='edit'&&msg?message():'')+
  '<label>מי קובע את זמן המשחק?<select id="e-tp" data-f="timePick"><option value="team"'+(G.timePick==='team'?' selected':'')+'>גם הצוות, לפני שמתחילים</option><option value="teacher"'+(G.timePick==='teacher'?' selected':'')+'>רק אני, כאן במצב במאי</option></select></label>'+
- '<p class="muted small">קוד הבמאי משמש לשלושה דברים בלבד: כניסה למצב במאי, בדיקת השוטים בסוף המשחק ואיפוס הטיימר.</p></div>'+
+ '<p class="muted small"><b>קוד הבמאי</b> הוא רק שלכם: נכנסים איתו למצב במאי, בודקים איתו את השוטים ונותנים איתו עוד זמן. את השוטים בודקים בטאבלט של הצוות, בסוף המשחק. <b>מילת הקוד</b> כתובה על פתק שמדביקים לאוצר, והילדים מקלידים אותה כשמצאו אותו.</p></div>'+
  '<p class="muted">כל טאבלט מערבב את סדר התחנות בעצמו, כך שהצוותים לא הולכים זה אחרי זה. רמזי האוצר נחשפים תמיד באותו סדר, מהקרוב אל הרחב.</p>';
- G.stations.forEach(function(s,i){var p='stations.'+i+'.',so='',ao='';
+ G.stations.forEach(function(s,i){var p='stations.'+i+'.',so='',ao='',ms=s.type==='mission';
   Object.keys(SH).forEach(function(k){so+='<option value="'+k+'"'+(s.shot===k?' selected':'')+'>'+SH[k].n+'</option>';});
   for(var j=0;j<3;j++)ao+='<option value="'+j+'"'+(s.ans===j?' selected':'')+'>תשובה '+(j+1)+'</option>';
   h+='<fieldset><legend>תחנה '+(i+1)+'</legend>'+
-  '<div class="two"><label>סוג התחנה<select id="s'+i+'y" data-f="'+p+'type"><option value="shot"'+(s.type!=='mission'?' selected':'')+'>צילום שוט</option><option value="mission"'+(s.type==='mission'?' selected':'')+'>משימה אצל אדם (למשל מורה)</option></select></label>'+
-  '<label>קוד הצלחה (רק לתחנת משימה)<input type="text" id="s'+i+'m" data-f="'+p+'mcode" value="'+esc(s.mcode||'')+'"></label></div>'+
-  '<div class="two"><label>המקום או האדם (רק אתם רואים)<input type="text" id="s'+i+'w" data-f="'+p+'where" value="'+esc(s.where)+'"></label>'+
-  '<label>גודל השוט (רק לתחנת צילום)<select id="s'+i+'s" data-f="'+p+'shot">'+so+'</select></label></div>'+
-  '<label>רמז למקום או לאדם<textarea id="s'+i+'c" data-f="'+p+'clue">'+esc(s.clue)+'</textarea></label>'+
+  '<div class="two"><label>סוג התחנה<select id="s'+i+'y" data-f="'+p+'type"><option value="shot"'+(!ms?' selected':'')+'>צילום שוט</option><option value="mission"'+(ms?' selected':'')+'>משימה אצל אדם (למשל מורה)</option></select></label>'+
+  (ms?'<label>קוד הצלחה<input type="text" id="s'+i+'m" data-f="'+p+'mcode" autocomplete="off" value="'+esc(s.mcode||'')+'"></label></div><p class="muted small">את הקוד נותנים רק למי שמחכה בתחנה. כשהילדים הצליחו במשימה, הוא מקליד אותו בטאבלט שלהם. בלי קוד כאן, רק קוד הבמאי יאשר את המשימה.</p>':
+   '<label>גודל השוט<select id="s'+i+'s" data-f="'+p+'shot">'+so+'</select></label></div>')+
+  '<label>'+(ms?'מי מחכה שם':'המקום')+' (רק אתם רואים)<input type="text" id="s'+i+'w" data-f="'+p+'where" value="'+esc(s.where)+'"></label>'+
+  '<label>'+(ms?'רמז לאדם':'רמז למקום')+'<textarea id="s'+i+'c" data-f="'+p+'clue">'+esc(s.clue)+'</textarea></label>'+
   (s.img?'<div class="vf fit"><img alt="" src="'+s.img+'"></div>':'')+
   '<div class="row"><span class="eyebrow">תמונה לרמז (למשל צילום של המורה):</span><button class="ghost" data-a="stcam" data-v="'+i+'">מצלמים עכשיו</button><button class="ghost" data-a="stpick" data-v="'+i+'">בוחרים מהגלריה</button>'+(s.img?'<button class="ghost" data-a="stdel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div>'+
-  '<label>המשימה (צילום, או מה עושים אצל האדם)<textarea id="s'+i+'t" data-f="'+p+'task">'+esc(s.task)+'</textarea></label>'+
+  '<label>'+(ms?'המשימה: מה עושים אצל האדם':'המשימה: מה מצלמים')+'<textarea id="s'+i+'t" data-f="'+p+'task">'+esc(s.task)+'</textarea></label>'+
   (has1(BANK,s.q)?'<p class="muted small">זו שאלה לדוגמה. בכל משחק חדש תבוא במקומה שאלה אחרת מהמאגר. שאלה שתכתבו בעצמכם תישאר קבועה בתחנה.</p>':'')+
   '<label>שאלת קולנוע (ריק = בלי שאלה)<input type="text" id="s'+i+'q" data-f="'+p+'q" value="'+esc(s.q)+'"></label>'+
   '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="s'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="'+p+'opts.'+j+'" value="'+esc(s.opts[j])+'">';}).join('')+'</div>'+
@@ -764,11 +764,12 @@ function brand(){return '<div class="brand">G.Z <b>a</b>LAB<small>v'+APP_VERSION
 function render(keep){var hm=view==='home';sceneOff();app.className=(hm?'full':'')+(intro?' intro':'');app.innerHTML=hm?V.home():header()+V[view]()+'<footer>'+brand()+'</footer>';icons();if(hm)gateOn();if(!keep)window.scrollTo(0,0);}
 
 /* ---------- version, menu, updates, install (same parts as the other G.Z aLAB apps) ---------- */
-var APP_VERSION='38';   // shown in the menu and the footer, so you can see a tablet got the update
+var APP_VERSION='39';   // shown in the menu and the footer, so you can see a tablet got the update
 var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
+ {v:'39',d:'04.12.2026',items:['מצב במאי ברור יותר: בכל תחנה מופיעים רק השדות שלה, ויש הסבר לכל קוד']},
  {v:'38',d:'04.12.2026',items:['הילדה במסך הפתיחה מצביעה ביד ימין']},
  {v:'37',d:'04.12.2026',items:['אייקון חדש: המגדל והשמש. איך מחליפים אייקון ישן? בתפריט, "הורדת האייקון לטלפון"','נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל','"מצב מורה" נקרא עכשיו "מצב במאי"']},
  {v:'36',d:'04.12.2026',items:['נוגעים בילדים במסך הפתיחה, וכל אחד זז אחרת','מסך הפתיחה עבר ליום: שמיים כחולים ושמש','חמש הנקודות הגדולות בשביל: גשם, שקיעה, ברקים, ילד במגלשה וגיבור מעופף','כפתור "הורדת האייקון" בדף ההורדה']},
@@ -974,6 +975,8 @@ app.addEventListener('input',function(e){if(e.target.id==='tname'){tname=e.targe
  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f||!unlocked)return;
  var parts=f.split('.'),o=G;for(var i=0;i<parts.length-1;i++)o=o[parts[i]];
  o[parts[parts.length-1]]=e.target.getAttribute('data-n')?(+e.target.value||0):e.target.value;saveG();});
+/* another station type has other fields */
+app.addEventListener('change',function(e){if(view!=='edit'||!unlocked||!/^stations[.][0-9]+[.]type$/.test(e.target.getAttribute('data-f')||''))return;var id=e.target.id;render(true);var n=document.getElementById(id);if(n)n.focus({preventScroll:true});});
 app.addEventListener('keydown',function(e){if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
  var m={cpin:'check0',gpin:'enter',code:'code',tpin:'moretime',mcode:'mdone'}[e.target.id];if(m){e.preventDefault();cue='';A[m]();play(cue);}});
 
