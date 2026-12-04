@@ -7,17 +7,17 @@
 <meta name="description" content="משחק מטמון קולנועי, בכל מקום או בבית הספר: עונים על שאלות קולנוע, מצלמים שוטים ואוספים חתיכות מפה עד האוצר.">
 <meta name="theme-color" content="#1A0B1C">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/framewatch-icon.svg?i=2">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/framewatch-icon-48.png?i=2">
+<link rel="icon" type="image/svg+xml" href="icons/framewatch-icon.svg?i=3">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/framewatch-icon-48.png?i=3">
 <!-- new icon picture = raise the number after ?i= here and in manifest.webmanifest. Chrome offers to replace an installed icon only when its address changes -->
-<link rel="apple-touch-icon" href="icons/framewatch-icon-180.png?i=2">
+<link rel="apple-touch-icon" href="icons/framewatch-icon-180.png?i=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="פריים WATCH">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="פריים WATCH">
 <meta property="og:description" content="משחק מטמון קולנועי, בכל מקום או בבית הספר. מבית G.Z aLAB">
-<meta property="og:image" content="https://gzfilm.github.io/frame-watch/icons/framewatch-icon-512.png">
+<meta property="og:image" content="https://gzfilm.github.io/frame-watch/icons/framewatch-icon-512.png?i=3">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
@@ -769,7 +769,7 @@ var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
- {v:'37',d:'04.12.2026',items:['נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל','"מצב מורה" נקרא עכשיו "מצב במאי"']},
+ {v:'37',d:'04.12.2026',items:['אייקון חדש: המגדל והשמש. איך מחליפים אייקון ישן? בתפריט, "הורדת האייקון לטלפון"','נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל','"מצב מורה" נקרא עכשיו "מצב במאי"']},
  {v:'36',d:'04.12.2026',items:['נוגעים בילדים במסך הפתיחה, וכל אחד זז אחרת','מסך הפתיחה עבר ליום: שמיים כחולים ושמש','חמש הנקודות הגדולות בשביל: גשם, שקיעה, ברקים, ילד במגלשה וגיבור מעופף','כפתור "הורדת האייקון" בדף ההורדה']},
  {v:'35',d:'04.12.2026',items:['מסך הפתיחה חי: נוגעים בשם המשחק, גוררים את מסגרת הפוקוס, והצמיג מתנדנד','"המשחקים שלנו" בתפריט: ממשיכים משחק שלא הסתיים, רואים את השוטים של משחקים קודמים ומוחקים','משחק חדש כבר לא מוחק את הקודם. הוא נשמר, והשעון שלו עוצר','הורדת האייקון: קישור שלוחצים עליו או מעתיקים, והסבר איך מחליפים אייקון ישן']},
  {v:'34',d:'04.12.2026',items:['עיצוב חדש: שם המשחק, שער, דמות, מפה ואייקון','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','מאגר שאלות גדול יותר. בכל משחק חדש השאלות מתחלפות והתשובות מתערבבות','הגרלה חדשה: כל אחד בוחר קלף, והמשחק מגריל מי פותח','אפשר לשחק גם כשהמכשיר לרוחב']},
@@ -849,7 +849,7 @@ V.install=function(){var st=function(n,h){return '<li><span class="stepn">'+n+'<
  else if(IS_ANDROID)s=st(1,'לוחצים על <b>שלוש הנקודות ⋮</b> למעלה בדפדפן Chrome.<br><small class="muted">לא רואים אותן? פותחים את הקישור ב-Chrome:</small>'+linkBox())+st(2,'בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.')+st(3,'מאשרים עם <b>"התקנה"</b>.');
  else s=ALLDEV(st);
  s+=st(4,'<b>כבר יש לכם אייקון ישן?</b><span class="linkrow"><button type="button" data-a="iconup" aria-expanded="'+iconOpen+'">עדכון האייקון</button></span>');
- return '<div class="card installbox"><img src="icons/framewatch-icon-192.png?i=2" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>הורדת האייקון לטלפון</h2>'+
+ return '<div class="card installbox"><img src="icons/framewatch-icon-192.png?i=3" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>הורדת האייקון לטלפון</h2>'+
   (own?'<p class="msg good">פריים WATCH כבר מותקן במכשיר הזה. כך מוסיפים אותו למכשיר נוסף:</p>':'')+'<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם האייקון של המשחק, וגם בלי אינטרנט.</p><button type="button" class="primary wide getbtn" data-a="geticon">'+MI.install+' הורדת האייקון</button>'+(installPrompt&&!own?'<p class="muted small">לא נפתח חלון התקנה? עושים את זה לפי השלבים:</p>':'')+'<ol class="steps" id="isteps">'+s+'</ol>'+(iconOpen?iconBox(st):'')+
   '<p class="muted small">אחרי ההתקנה פותחים תמיד מהאייקון. בפתיחה הראשונה מאשרים מצלמה.</p></div>'+back();};
 V.about=function(){return '<div class="card"><span class="tape">אודות</span><h2>אודות פריים WATCH</h2>'+
@@ -959,7 +959,7 @@ var A={
  copylink:function(){copyLink();},
  sendlink:function(){shareApp();},
  iconup:function(){iconOpen=!iconOpen;render(true);if(!iconOpen)return;   // fetch the new pictures now, so the phone does not add the old one from its own copy
-  try{['180.png','192.png','512.png','maskable-192.png','maskable-512.png'].forEach(function(f){fetch('icons/framewatch-icon-'+f+'?i=2',{cache:'reload'}).catch(function(){});});fetch('manifest.webmanifest',{cache:'reload'}).catch(function(){});}catch(e){}
+  try{['180.png','192.png','512.png','maskable-192.png','maskable-512.png'].forEach(function(f){fetch('icons/framewatch-icon-'+f+'?i=3',{cache:'reload'}).catch(function(){});});fetch('manifest.webmanifest',{cache:'reload'}).catch(function(){});}catch(e){}
   var b=document.getElementById('iconbox');if(b)b.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});},
  mnews:function(){seenNow();go('news');},
  mupdate:function(){render(true);checkUpdate();},
