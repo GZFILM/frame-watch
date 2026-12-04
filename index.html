@@ -7,9 +7,10 @@
 <meta name="description" content="משחק מטמון קולנועי, בכל מקום או בבית הספר: עונים על שאלות קולנוע, מצלמים שוטים ואוספים חתיכות מפה עד האוצר.">
 <meta name="theme-color" content="#1A0B1C">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/framewatch-icon.svg">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/framewatch-icon-48.png">
-<link rel="apple-touch-icon" href="icons/framewatch-icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icons/framewatch-icon.svg?i=2">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/framewatch-icon-48.png?i=2">
+<!-- new icon picture = raise the number after ?i= here and in manifest.webmanifest. Chrome offers to replace an installed icon only when its address changes -->
+<link rel="apple-touch-icon" href="icons/framewatch-icon-180.png?i=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="פריים WATCH">
@@ -219,6 +220,8 @@ button.tcard{height:150px;padding:10px 6px 8px;border:4px solid transparent;bord
 .installbox{align-items:center;text-align:center}
 .installbox .appicon{border-radius:22%;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:start;max-width:440px;width:100%}
+.steps li>span:last-child{flex:1;min-width:0}.applink{display:inline-block;font-weight:700;font-size:.95rem;color:var(--accent);overflow-wrap:anywhere;padding:6px 0}.linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.linkrow button{min-height:44px;padding:6px 16px}
+.iconbox{text-align:start;width:100%;max-width:440px;border:1px solid var(--accent);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}.iconbox h3,.iconbox p{margin:0}
 .steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.55}
 .stepn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center}
 /* gate */
@@ -741,7 +744,7 @@ var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
- {v:'35',d:'04.12.2026',items:['מסך הפתיחה חי: נוגעים בשם המשחק, גוררים את מסגרת הפוקוס, והצמיג מתנדנד','"המשחקים שלנו" בתפריט: ממשיכים משחק שלא הסתיים, רואים את השוטים של משחקים קודמים ומוחקים','משחק חדש כבר לא מוחק את הקודם. הוא נשמר, והשעון שלו עוצר']},
+ {v:'35',d:'04.12.2026',items:['מסך הפתיחה חי: נוגעים בשם המשחק, גוררים את מסגרת הפוקוס, והצמיג מתנדנד','"המשחקים שלנו" בתפריט: ממשיכים משחק שלא הסתיים, רואים את השוטים של משחקים קודמים ומוחקים','משחק חדש כבר לא מוחק את הקודם. הוא נשמר, והשעון שלו עוצר','הורדת האייקון: קישור שלוחצים עליו או מעתיקים, והסבר איך מחליפים אייקון ישן']},
  {v:'34',d:'04.12.2026',items:['עיצוב חדש: שם המשחק, שער, דמות, מפה ואייקון','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','מאגר שאלות גדול יותר. בכל משחק חדש השאלות מתחלפות והתשובות מתערבבות','הגרלה חדשה: כל אחד בוחר קלף, והמשחק מגריל מי פותח','אפשר לשחק גם כשהמכשיר לרוחב']},
  {v:'33',d:'02.12.2026',items:['בוחרים כמה ילדים בצוות, מ-1 עד 8','הגרלה לפני המשחק: כל ילד בוחר קלף, והמספר שעליו קובע מתי התור שלו להחזיק את הטאבלט','לכל תור יש שעון משלו, ובין התורות מופיע מסך "מעבירים את הטאבלט"','כשיש יותר ילדים מתחנות, ילד אחד מוביל את השאלה ואת הדרך, וילד אחר מצלם','תיקון: משחק שהתחיל נשמר גם אם הדפדפן נסגר או מתרענן באמצע']},
  {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב מורה, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
@@ -803,15 +806,24 @@ V.news=function(){return '<div class="card"><span class="tape">מה חדש</span
  CHANGES.map(function(c,i){return '<div class="rel'+(i===0?' latest':'')+'"><div class="relhead"><b>גרסה '+c.v+'</b><span>'+c.d+'</span>'+(i===0?'<span class="tag">העדכון האחרון</span>':'')+'</div><ul>'+c.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';}).join('')+
  '<div class="row"><button class="primary" data-a="mupdate">'+MI.update+' בדיקת עדכונים</button><button class="ghost" data-a="home">חזרה</button></div></div>';};
 var SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F7FD8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-label="כפתור השיתוף"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
-function ALLDEV(st){return st(1,'פותחים את הכתובת בטאבלט או בטלפון:<br><b dir="ltr">'+APP_URL.replace('https://','')+'</b>')+st(2,'<b>אייפון ואייפד:</b> ב-Safari, כפתור השיתוף ← "הוסף למסך הבית".')+st(3,'<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ← "התקנת אפליקציה".');}
+/* the address of the game: touch it to open, or copy it, or send it to the phone */
+function linkBox(){return '<br><a class="applink" dir="ltr" href="'+APP_URL+'" target="_blank" rel="noopener">'+APP_URL.replace('https://','')+'</a><span class="linkrow"><button type="button" data-a="copylink">העתקת הקישור</button>'+(navigator.share?'<button type="button" data-a="sendlink">שליחת הקישור</button>':'')+'</span>';}
+/* an icon that is already on the screen: Android offers to change it, iPhone and iPad never do, there it has to be added again */
+var iconOpen=false;
+function iconBox(st){var keep='<p class="muted small">מה ששמור באייקון הישן לא עובר לבד, ועלול להימחק איתו. כתבתם תחנות ורמזים? לפני ההסרה נכנסים ל"מצב מורה" בישן ולוחצים <b>"שמירת המשחק כקובץ"</b>, לכל משחק בנפרד. בחדש לוחצים <b>"טעינת משחק מקובץ"</b>.</p>';
+ var ios='<h3>באייפון ובאייפד</h3><p>המכשיר לא מחליף אייקון לבד, אז מוסיפים אותו מחדש:</p><ol class="steps">'+st(1,'פותחים את הקישור ב-<b>Safari</b>.'+linkBox())+st(2,'כפתור השיתוף '+SHARE_ICON+' ← <b>"הוסף למסך הבית"</b> ← <b>"הוסף"</b>.')+st(3,'פותחים את האייקון החדש ובודקים שהוא עובד. רק אז מסירים את הישן.')+'</ol>';
+ var andr='<h3>באנדרואיד</h3><p>סוגרים את המשחק ופותחים אותו שוב מהאייקון כשיש אינטרנט. Chrome אמור להציע להחליף את האייקון, לפעמים רק אחרי יום או יומיים. מאשרים, וזהו. לא צריך להסיר כלום.</p>';
+ return '<div class="iconbox" id="iconbox">'+(IS_IOS?ios+keep:IS_ANDROID?andr:andr+ios+keep)+'</div>';}
+function ALLDEV(st){return st(1,'פותחים את הקישור בטאבלט או בטלפון:'+linkBox())+st(2,'<b>אייפון ואייפד:</b> ב-Safari, כפתור השיתוף ← "הוסף למסך הבית".')+st(3,'<b>אנדרואיד:</b> ב-Chrome, שלוש הנקודות ← "התקנת אפליקציה".');}
 V.install=function(){var st=function(n,h){return '<li><span class="stepn">'+n+'</span><span>'+h+'</span></li>';},s,own=isInstalled();
  if(own)s=ALLDEV(st);
- else if(IS_IOS&&!isIosSafari())s=st(1,'פותחים את הקישור הזה ב-<b>Safari</b> (המצפן הכחול). רק משם אפשר להוסיף למסך הבית.')+st(2,'לוחצים על כפתור השיתוף '+SHARE_ICON+'.')+st(3,'בוחרים <b>"הוסף למסך הבית"</b>, ואז <b>"הוסף"</b>.');
- else if(IS_IOS)s=st(1,'לוחצים על כפתור השיתוף '+SHARE_ICON+'. באייפון הוא בתחתית המסך, ובאייפד למעלה ליד שורת הכתובת.')+st(2,'גוללים מעט למטה ובוחרים <b>"הוסף למסך הבית"</b>.')+st(3,'השם "פריים WATCH" כבר כתוב. לוחצים <b>"הוסף"</b>.');
- else if(IS_ANDROID)s=st(1,'לוחצים על <b>שלוש הנקודות ⋮</b> למעלה בדפדפן Chrome.')+st(2,'בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.')+st(3,'מאשרים עם <b>"התקנה"</b>.');
+ else if(IS_IOS&&!isIosSafari())s=st(1,'פותחים את הקישור הזה ב-<b>Safari</b> (המצפן הכחול). רק משם אפשר להוסיף למסך הבית.'+linkBox())+st(2,'לוחצים על כפתור השיתוף '+SHARE_ICON+'.')+st(3,'בוחרים <b>"הוסף למסך הבית"</b>, ואז <b>"הוסף"</b>.');
+ else if(IS_IOS)s=st(1,'לוחצים על כפתור השיתוף '+SHARE_ICON+'. באייפון הוא בתחתית המסך, ובאייפד למעלה ליד שורת הכתובת.<br><small class="muted">לא רואים אותו? פותחים את הקישור ב-Safari:</small>'+linkBox())+st(2,'גוללים מעט למטה ובוחרים <b>"הוסף למסך הבית"</b>.')+st(3,'השם "פריים WATCH" כבר כתוב. לוחצים <b>"הוסף"</b>.');
+ else if(IS_ANDROID)s=st(1,'לוחצים על <b>שלוש הנקודות ⋮</b> למעלה בדפדפן Chrome.<br><small class="muted">לא רואים אותן? פותחים את הקישור ב-Chrome:</small>'+linkBox())+st(2,'בוחרים <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.')+st(3,'מאשרים עם <b>"התקנה"</b>.');
  else s=ALLDEV(st);
- return '<div class="card installbox"><img src="icons/framewatch-icon-192.png" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>הורדת האייקון לטלפון</h2>'+
-  (own?'<p class="msg good">פריים WATCH כבר מותקן במכשיר הזה. כך מוסיפים אותו למכשיר נוסף:</p>':'')+'<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם האייקון של המשחק, וגם בלי אינטרנט.</p><ol class="steps">'+s+'</ol>'+
+ s+=st(4,'<b>כבר יש לכם אייקון ישן?</b><span class="linkrow"><button type="button" data-a="iconup" aria-expanded="'+iconOpen+'">עדכון האייקון</button></span>');
+ return '<div class="card installbox"><img src="icons/framewatch-icon-192.png?i=2" width="96" height="96" alt="האייקון של פריים WATCH" class="appicon"><h2>הורדת האייקון לטלפון</h2>'+
+  (own?'<p class="msg good">פריים WATCH כבר מותקן במכשיר הזה. כך מוסיפים אותו למכשיר נוסף:</p>':'')+'<p class="muted">ככה המשחק נפתח כמו אפליקציה: על כל המסך, עם האייקון של המשחק, וגם בלי אינטרנט.</p><ol class="steps">'+s+'</ol>'+(iconOpen?iconBox(st):'')+
   '<p class="muted small">אחרי ההתקנה פותחים תמיד מהאייקון. בפתיחה הראשונה מאשרים מצלמה.</p></div>'+back();};
 V.about=function(){return '<div class="card"><span class="tape">אודות</span><h2>אודות פריים WATCH</h2>'+
  '<p>משחק מטמון קולנועי. צוותים של ילדים עונים על שאלות קולנוע, מצלמים שוטים בגדלים שביקשו מהם ואוספים חתיכות מפה עד האוצר.</p><p>יש שני משחקים: "בכל מקום", לגינה, לטיול או ליום הולדת, ו"בבית הספר". מי שמארגן את המשחק מכין את המסלול, ובסוף בודק את השוטים.</p>'+
@@ -821,6 +833,8 @@ V.about=function(){return '<div class="card"><span class="tape">אודות</span
  '<li>אין הרשמה, אין חשבון ואין פרסומות.</li>'+
  '<li>המצלמה פועלת רק כשמצלמים שוט, ורק אחרי אישור.</li></ul></div>'+
  '<div class="card"><span class="tape">זכויות</span><p dir="ltr" lang="en" style="text-align:right">© 2026 G.Z aLAB</p></div>'+back();};
+function copyLink(){var ok=function(){toast('הקישור הועתק. אפשר להדביק אותו בדפדפן או בוואטסאפ.');},old=function(){var t=document.createElement('textarea');t.value=APP_URL;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,999);var y=false;try{y=document.execCommand('copy');}catch(e){}t.remove();if(y)ok();else toast('לא הצלחתי להעתיק. לוחצים לחיצה ארוכה על הקישור.');};
+ try{navigator.clipboard.writeText(APP_URL).then(ok,old);}catch(e){old();}}
 function shareApp(){var url=APP_URL+'?s='+APP_VERSION,data={title:'פריים WATCH',text:'פריים WATCH: משחק מטמון קולנועי, בכל מקום או בבית הספר.',url:url};
  if(navigator.share){navigator.share(data).catch(function(){});return;}
  try{navigator.clipboard.writeText(url).then(function(){toast('הקישור הועתק. אפשר להדביק אותו בוואטסאפ או במייל.');},function(){toast(url);});}catch(e){toast(url);}}
@@ -907,8 +921,13 @@ var A={
  resetg:function(){if(!arm('resetg'))return;var pin=G.pin;G=defaults(kind);G.pin=pin;syncClues();saveG();render(true);},
  menu:function(){menuOpen=!menuOpen;render(true);if(menuOpen){var f=app.querySelector('#mainmenu [role=menuitem]');if(f)f.focus();}},
  mclose:function(){render(true);},
- minstall:function(){if(installPrompt&&!isInstalled()){var p=installPrompt;installPrompt=null;render(true);p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});return;}go('install');},
+ minstall:function(){if(installPrompt&&!isInstalled()){var p=installPrompt;installPrompt=null;render(true);p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});return;}iconOpen=false;go('install');},
  mshare:function(){render(true);shareApp();},
+ copylink:function(){copyLink();},
+ sendlink:function(){shareApp();},
+ iconup:function(){iconOpen=!iconOpen;render(true);if(!iconOpen)return;   // fetch the new pictures now, so the phone does not add the old one from its own copy
+  try{['180.png','192.png','512.png','maskable-192.png','maskable-512.png'].forEach(function(f){fetch('icons/framewatch-icon-'+f+'?i=2',{cache:'reload'}).catch(function(){});});fetch('manifest.webmanifest',{cache:'reload'}).catch(function(){});}catch(e){}
+  var b=document.getElementById('iconbox');if(b)b.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});},
  mnews:function(){seenNow();go('news');},
  mupdate:function(){render(true);checkUpdate();},
  mabout:function(){go('about');},
