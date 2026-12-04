@@ -177,12 +177,17 @@ legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
 @media (max-width:460px){.kids{grid-template-columns:repeat(4,1fr)}}
 .draw{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
 .draw>div{display:flex;flex-direction:column;gap:8px;min-width:0}
-.tcard{height:150px;padding:0;border-radius:12px;display:grid;place-items:center;font-family:var(--title);font-size:3.2rem;line-height:1}
-button.tcard{border:3px solid var(--accent);color:var(--accent);background:var(--purple)}
-button.tcard svg{width:52px;height:52px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-div.tcard{background:var(--parch);color:#C2311F;font-size:5rem;box-shadow:inset 0 0 0 2px rgba(90,50,15,.35),inset 0 0 30px rgba(120,70,20,.3)}
+button.tcard{height:150px;padding:10px 6px 8px;border:4px solid transparent;border-radius:16px;background:var(--parch);color:var(--parch-ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-weight:800;font-size:1.05rem;line-height:1.2}
+.tcard svg{width:92px;height:92px}.tcard.on{border-color:var(--rec);box-shadow:0 0 0 3px var(--fg)}
+.ord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ord li{display:flex;align-items:center;gap:14px;background:var(--parch);color:var(--parch-ink);border-radius:16px;padding:8px 14px}
+.ord b{font:400 2.2rem/1 var(--title);color:#C2311F;width:1.1em;text-align:center}.ord i{flex:none;width:56px;height:56px}.ord svg{width:100%;height:100%;display:block}
+.ord span{min-width:0;line-height:1.25;overflow-wrap:anywhere}.ord strong{font-size:1.2rem}.ord small{display:block;font-size:.9rem;font-weight:500}
+@media (prefers-reduced-motion:no-preference){.ord li{animation:ordin .35s calc(var(--i)*.28s + .1s) cubic-bezier(.2,1.4,.4,1) both} @keyframes ordin{from{transform:translateY(24px);opacity:0}}}
+.score svg{width:130px;height:130px;display:block;margin:0 auto;padding:14px;background:var(--parch);border-radius:22px}
+.turn>b svg{width:38px;height:38px}
 .turn{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--accent);border-radius:18px;padding:8px 12px}
-.turn>b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
+.turn>b{flex:none;width:52px;height:52px;border-radius:14px;background:var(--parch);color:var(--accent-ink);display:grid;place-items:center;font-size:1.4rem;font-weight:800}
 .turn>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .turn .tc{flex:none;text-align:center;font-size:.72rem;color:var(--dim)}
 .turn .tc i{display:block;font-style:normal;font-weight:800;font-size:1.5rem;line-height:1.1;color:var(--accent);direction:ltr}
@@ -303,6 +308,61 @@ function fig(k){return '<div class="vf"><svg viewBox="'+VB[k]+'" preserveAspectR
 /* two kinds of game, each with its own route and its own saved settings. "school" keeps the old storage key, so what a teacher already wrote stays. */
 var KINDS={any:{n:'בכל מקום',d:'גינה, טיול, יום הולדת',key:'game-any'},school:{n:'בבית הספר',d:'כיתה, חצר, ספרייה',key:'game'}};
 var VER=5;function defaults(k){var g=base();if(k==='any'){g.kind='any';g.stations=ANY.stations();g.clues=ANY.clues();}else g.kind='school';return g;}
+/* question bank: [question, right answer, wrong, wrong]. Every new game takes different questions and mixes the answers.
+   A question a teacher wrote in a station always stays there; only the example questions are swapped. */
+var MORE_ST=[
+["מי מחזיק את המצלמה ואחראי על איך שהתמונה נראית?","הצלם","המלביש","התסריטאי"],
+["איך קוראים לרשימת השמות שרצה בסוף הסרט?","קרדיטים","טריילר","תסריט"],
+["מצלמים את אותו שוט שוב ושוב. איך קוראים לכל ניסיון?","טייק","ליהוק","פסקול"],
+["מה קורא הבמאי כשהוא רוצה לעצור את הצילום?","קאט!","אקשן!","שקט!"],
+["איך קוראים לבחירת השחקנים לסרט?","ליהוק","עריכה","תאורה"],
+["באיזה סרט יש איש שלג בשם אולף, שחולם על הקיץ?","לשבור את הקרח","מואנה","אנקנטו"],
+["באיזה סרט אבא דג ליצן חוצה את האוקיינוס כדי למצוא את הבן שלו?","מוצאים את נמו","בת הים הקטנה","מואנה"],
+["באיזה סרט חולדה שאוהבת לבשל עוזרת לטבח צעיר בפריז?","רטטוי","שרק","למעלה"],
+["באיזה סרט בית שלם עף באוויר בעזרת אלפי בלונים?","למעלה","רטטוי","וול־אי"],
+["באיזה סרט רובוט קטן נשאר על כדור הארץ ואוסף זבל?","וול־אי","צעצוע של סיפור","למעלה"],
+["באיזה סרט הדמויות הן הרגשות שבתוך הראש של ילדה?","הקול בראש","מואנה","לשבור את הקרח"],
+["באיזה סרט ילד נשאר לבד בבית ומגן עליו מפני שני פורצים?","שכחו אותי בבית","אי.טי.","מטילדה"],
+["באיזה סרט ילד מתיידד עם חייזר שרוצה לחזור הביתה?","אי.טי.","שכחו אותי בבית","פארק היורה"],
+["באיזה סרט מחזירים לחיים דינוזאורים ומקימים איתם פארק?","פארק היורה","קינג קונג","אווטאר"],
+["רוצים להראות שהדמות קטנה ולבד במקום ענק. איזה שוט הכי מתאים?","לונג שוט קיצוני","קלוז־אפ","אקסטרים קלוז־אפ"],
+["רוצים להראות רק דמעה אחת על הלחי. איזה שוט הכי מתאים?","אקסטרים קלוז־אפ","לונג שוט","מדיום שוט"],
+["המצלמה עומדת במקום ומסתובבת מצד לצד. איך קוראים לזה?","פאן","זום","קאט"],
+["המצלמה עומדת במקום ונוטה למעלה או למטה. איך קוראים לזה?","טילט","פאן","טייק"]];
+var MORE_BO=[
+["מה קורה בזום אין?","הנושא נראה קרוב יותר","הנושא נראה רחוק יותר","המסך נהיה שחור"],
+["מה זה סלואו מושן?","תנועה איטית","תנועה מהירה","תמונה בשחור לבן"],
+["מי מחליט מה השחקנים ילבשו?","מעצב התלבושות","העורך","התאורן"],
+["מי מבצע קטעים מסוכנים במקום השחקן?","הפעלולן","המאפר","התסריטאי"],
+["מה זה סרט אילם?","סרט בלי דיבורים מוקלטים","סרט על דגים","סרט בלי תמונות"],
+["איזה כוכב של סרטים אילמים זכור בזכות שפם קטן, כובע ומקל הליכה?","צ׳רלי צ׳פלין","וולט דיסני","סטיבן ספילברג"],
+["איזו דמות מפורסמת הגיעה מהאולפן של וולט דיסני?","מיקי מאוס","באגס באני","בובספוג"],
+["איך קוראים לפרס הקולנוע המפורסם של הוליווד?","אוסקר","גראמי","נובל"],
+["מה זה דיאלוג?","שיחה בין דמויות","מוזיקת רקע","סוג של עדשה"],
+["מה זה סרט תיעודי?","סרט על אנשים ודברים אמיתיים","סרט מצויר","סרט על קוסמים"],
+["מה זה פלאשבק?","חזרה בסיפור אל העבר","הבזק של מצלמה","הסוף של הסרט"],
+["מה זה סט?","המקום שבו מצלמים","כרטיס לקולנוע","המסך הגדול"],
+["באיזו סדרת סרטים נלחמים בחרבות אור?","מלחמת הכוכבים","הארי פוטר","שר הטבעות"],
+["איזו דמות ירוקה גרה בביצה, ויש לה חבר חמור?","שרק","האלק","יודה"],
+["איזה גיבור־על מחזיק פטיש קסום?","ת׳ור","באטמן","איירון מן"],
+["איזה גיבור־על שומר על העיר גות׳האם?","באטמן","סופרמן","ספיידרמן"],
+["באיזה בית ספר לומד הארי פוטר?","הוגוורטס","נרניה","גות׳האם"],
+["איפה צריכה להיות השמש כדי שהפנים בצילום יהיו מוארות?","מול הפנים","מאחורי הראש","מתחת לאדמה"],
+["איזה מכשיר קולט את הקול בצילומים?","מיקרופון","חצובה","פנס"],
+["איך מצלמים סרט בסטופ מושן?","מזיזים קצת את הבובה בין תמונה לתמונה","מצלמים הכול בריצה","עוצרים את הסרט באמצע"],
+["מי מוסיף לסרט רעש של צעדים או של דלת חורקת?","מעצב הסאונד","המלביש","הצלם"],
+["מה עושים בחזרות?","מתאמנים על הסצנה לפני שמצלמים","צופים בסרט פעמיים","מחזירים את הציוד"]];
+function qo(a){return {q:a[0],opts:[a[1],a[2],a[3]],ans:0};}
+/* the cards of the draw */
+var CARDS=[
+["המצפן","<svg viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='50' r='36' fill='#FFF6EC' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M50 22L60 50H40z' fill='#E0402F' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M50 78L60 50H40z' fill='#0E1114' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"],
+["הכובע","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M26 56Q26 18 50 18Q74 18 74 56z' fill='#8A4E22' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M26 44Q50 54 74 44V58H26z' fill='#E0402F' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M6 62Q50 42 94 62Q86 80 50 78Q14 80 6 62z' fill='#8A4E22' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"],
+["המפה","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M12 26L37 18L63 28L88 20V74L63 82L37 72L12 80z' fill='#FFF6EC' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M26 64Q36 46 48 56T66 42' fill='none' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round' stroke-dasharray='1 9'/><path d='M66 32L78 44M78 32L66 44' stroke='#E0402F' stroke-width='6' stroke-linecap='round'/></svg>"],
+["המגדל","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M32 88L38 38H62L68 88z' fill='#C9833F' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M28 40V22H38V29H45V22H55V29H62V22H72V40z' fill='#8A4E22' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M42 88V72a8 8 0 0 1 16 0V88z' fill='#FFE3A3' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"],
+["הפנס","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M36 26Q50 2 64 26' fill='none' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M32 26H68V34H32z' fill='#0E1114' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M36 34H64L70 78H30z' fill='#FFC55A' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M28 78H72V88H28z' fill='#0E1114' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M50 70Q40 60 50 46Q60 60 50 70z' fill='#E0402F' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"],
+["המפתח","<svg viewBox='0 0 100 100' aria-hidden='true'><circle cx='32' cy='50' r='20' fill='#F0A94C' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><circle cx='32' cy='50' r='7' fill='#0E1114' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M51 45H92V66H82V56H74V64H64V56H51z' fill='#F0A94C' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"],
+["המצלמה","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M8 34H28L35 22H65L72 34H92V80H8z' fill='#2E9A8C' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><circle cx='50' cy='56' r='17' fill='#FFF6EC' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><circle cx='50' cy='56' r='7' fill='#0E1114' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><circle cx='81' cy='44' r='4' fill='#E0402F'/></svg>"],
+["הדגל","<svg viewBox='0 0 100 100' aria-hidden='true'><path d='M28 92V10' fill='none' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M28 14L86 30L28 50z' fill='#E0402F' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M14 92H44' fill='none' stroke='#0E1114' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/></svg>"]];
 var ANY={stations:function(){return [
   {clue:'מקום גדול ופתוח. אפשר לרוץ בו רחוק בלי להיתקע בכלום.',where:'דשא, מגרש או רחבה פתוחה',q:'באיזה סוג של סרטים יש בדרך כלל חלליות, רובוטים וכוכבים רחוקים?',opts:['מערבון','מדע בדיוני','סרט טבע'],ans:1,shot:'ELS',task:'צלמו את כל המקום, כשחבר צוות אחד עומד בו רחוק וקטן.'},
   {clue:'כולם עוברים דרכי פעמיים: פעם כשבאים ופעם כשהולכים.',where:'השער או הכניסה',q:'מי מחליט איך הסרט ייראה, ומדריך את השחקנים?',opts:['המאפר','התאורן','הבמאי'],ans:2,shot:'LS',task:'צלמו חבר צוות בכניסה, מהראש ועד הרגליים.'},
@@ -356,6 +416,19 @@ function base(){return{v:VER,minutes:30,teams:4,perSt:2,perV:2,bSec:5,bSecV:2,ti
   {text:'לונג שוט קיצוני: העץ הגדול שליד המגרש. חפשו מתחת לספסל!',img:''}
  ]};}
 
+var SEEN=[],BANK=base().stations.concat(ANY.stations()).map(function(s){return {q:s.q,opts:s.opts,ans:s.ans};}).concat(MORE_ST.map(qo));
+function has1(l,t){return l.some(function(x){return x.q===t;});}
+function mix(s){var r=shuffle(s.opts.map(function(t,i){return {t:t,ok:i===+s.ans};}).filter(function(x){return x.t;})),a=0;r.forEach(function(x,i){if(x.ok)a=i;});return {q:s.q.replace('בחצר משחקים. ',''),opts:r.map(function(x){return x.t;}),ans:a};}
+/* a random order in which questions this tablet has not asked lately come first */
+function fresh(list,n){var nw=shuffle(list.filter(function(x){return SEEN.indexOf(x.q)<0;})),old=shuffle(list.filter(function(x){return SEEN.indexOf(x.q)>=0;}));
+ if(nw.length<n)SEEN=SEEN.filter(function(t){return !has1(list,t);});
+ var r=nw.concat(old);r.slice(0,n).forEach(function(x){if(SEEN.indexOf(x.q)<0)SEEN.push(x.q);});return r;}
+function deal(){var n=0,own=function(s){return s.q&&!has1(BANK,s.q);};G.stations.forEach(function(s){if(s.q&&!own(s))n++;});
+ var f=fresh(BANK,n),k=0;P.qs=G.stations.map(function(s){return !s.q?null:mix(own(s)?s:f[k++]);});
+ P.bq=fresh(G.bonus,(+G.perSt||0)*G.stations.length).map(mix);save('seen',SEEN);}
+function qz(){var i=cur();return P.qs&&P.qs[i]||G.stations[i];}
+function blist(){return P.bq||G.bonus;}
+
 /* ---------- storage (IndexedDB, falls back to memory) ---------- */
 var mem={},dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(function(res){try{var r=indexedDB.open('frame-adventure',1);
@@ -389,12 +462,12 @@ function pk(){return !!P&&!P.end&&P.kind===kind;} function saveP(){save('prog',P
 function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function left(){return (+G.minutes||0)*60000-(Date.now()-P.t0);}
 function clock(){return P.end?fmt(P.end-P.start):+G.minutes?fmt(left()):fmt(Date.now()-P.start);}
-function nextBonus(){for(var i=0;i<G.bonus.length;i++)if(!(i in P.bonus))return i;return -1;}
-function bonusCard(){if(!G.bonus.length)return '';if(!+G.perSt)return '';var i=nextBonus(),n=P.bAt||0,h='<div class="card"><span class="tape">שאלות בונוס · 5 נקודות לכל תשובה נכונה</span>'+
+function nextBonus(){for(var i=0;i<blist().length;i++)if(!(i in P.bonus))return i;return -1;}
+function bonusCard(){if(!blist().length)return '';if(!+G.perSt)return '';var i=nextBonus(),n=P.bAt||0,h='<div class="card"><span class="tape">שאלות בונוס · 5 נקודות לכל תשובה נכונה</span>'+
   (P.lastB?'<p class="msg'+(P.lastB.ok?' good':'')+'" role="status">'+esc(P.lastB.t)+'</p>':'');
  if(i<0)return h+'<p class="muted">עניתם על כל שאלות הבונוס.</p></div>';
  if(n>=+G.perSt)return h+'<p class="muted">סיימתם את שאלות הבונוס של התחנה הזאת. שאלות חדשות מחכות בתחנה הבאה.</p></div>';
- var b=G.bonus[i],o='';b.opts.forEach(function(x,j){if(x)o+='<button class="opt bq wide" data-a="bonus" data-v="'+j+'">'+esc(x)+'</button>';});
+ var b=blist()[i],o='';b.opts.forEach(function(x,j){if(x)o+='<button class="opt bq wide" data-a="bonus" data-v="'+j+'">'+esc(x)+'</button>';});
  var sec=+G.bSec,eb='<p class="eyebrow">שאלה '+(n+1)+' מתוך '+G.perSt+' בתחנה הזאת · יש רק ניסיון אחד</p>';
  if(sec&&!P.bOpen)return h+eb+'<p>לא חייבים לענות. אבל מהרגע שפותחים שאלה, יש רק '+sec+' שניות. מי שלא מספיק מפסיד אותה.</p><button class="wide" data-a="bopen">פותחים שאלת בונוס</button></div>';
  if(sec){var r=Math.max(0,sec*1000-(Date.now()-P.bOpen));eb+='<div class="btimer'+(r<=3000?' low':'')+'" id="btimer"><b id="btime">'+Math.ceil(r/1000)+'</b><i><u id="bbar" style="width:'+(r/sec/10)+'%"></u></i></div>';}
@@ -433,19 +506,19 @@ function norm(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
 /* one-time approval code: the director's own device turns the shot number into a code, so the pupils never see the teacher PIN */
 function resp(c){var s=String(G.pin)+'#'+c,x=7;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))%1000003;return('00'+x%1000).slice(-3);}
 function timeUp(){if(!P||P.end||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
-function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
+function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bankV!==1){G.bankV=1;if(G.bonus.some(function(b){return has1(base().bonus,b.q);}))MORE_BO.forEach(function(a){if(!has1(G.bonus,a[0]))G.bonus.push(qo(a));});}if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
 
 /* ---------- team turns ----------
-   P.kids = names by card number. One turn per station, in card order, round and round.
+   P.kids = names in the order of the draw, P.ic = the card each of them took. One turn per station, in card order, round and round.
    More children than stations: one child leads the question and the walk, another one shoots, so everybody gets a turn. */
 var TOVER='זמן התור נגמר. מסיימים ומעבירים.';
 function shuffle(o){for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}return o;}
-function begin(names){var o=[];for(var i=0;i<G.stations.length;i++)o.push(i);
+function begin(names,ics){var o=[];for(var i=0;i<G.stations.length;i++)o.push(i);
  P={kind:kind,name:tname.trim(),start:Date.now(),t0:Date.now(),score:0,bonus:{},shotPts:{},ok:{},order:shuffle(o),pos:0,stage:'go',takes:0,takesAll:0,wrong:0,shots:{},bad:[]};
- if(names)P.kids=names;P.stage=first();DR=null;saveG();saveP();go('play');}   // saveG too: without a saved game the progress is thrown away when the page reloads
+ if(names){P.kids=names;P.ic=ics;}deal();P.stage=first();DR=null;saveG();saveP();go('play');}   // saveG too: without a saved game the progress is thrown away when the page reloads
 function per(){var k=P.kids.length,n=G.stations.length;return k<=n?1:k<=2*n?2:3;}
 function part(){var p=per();return P.stage==='q'?0:P.stage==='go'?Math.max(0,p-2):p-1;}
-/* always 1, 2, 3... in order; from the second round the jobs inside a station swap, so it is not always the same children who shoot */
+/* always in the order of the draw; from the second round the jobs inside a station swap, so it is not always the same children who shoot */
 function holder(){var k=P.kids.length,p=per(),t=P.pos*p,j=part();if(k%p===0)j=(j+Math.floor(t/k))%p;return (t+j)%k;}
 function turnId(){return P.pos+':'+holder();}
 function turns(){return !!(P&&P.kids&&P.kids.length>1);}
@@ -453,12 +526,12 @@ function needPass(){return turns()&&P.pos<G.stations.length&&P.tId!==turnId();}
 /* the time that is left is split equally between the turns that are left, plus one share for the treasure hunt */
 function setTurn(){if(!turns())return;P.tOver=0;P.tEnd=0;if(!+G.minutes||P.pos>=G.stations.length)return;
  P.tEnd=Date.now()+Math.max(0,left())/((G.stations.length-P.pos)*per()-part()+1);}
-function kid(i){return P.kids[i]?esc(P.kids[i]):'מספר '+(i+1);}
+function face(i){return P.ic?CARDS[P.ic[i]][1]:i+1;}
+function kid(i){return P.kids[i]?esc(P.kids[i]):P.ic?CARDS[P.ic[i]][0]:'מספר '+(i+1);}
 function job(){return per()===1?'התחנה הזאת שלך: השאלה, הדרך והצילום.':P.stage==='q'?'השאלה הזאת שלך.':P.stage==='go'?'התפקיד שלך: להוביל את הצוות למקום.':'התפקיד שלך: לצלם.';}
-function passCard(){var i=holder();return '<div class="card win" style="text-align:center"><span class="tape">מעבירים את הטאבלט</span>'+message()+'<p class="big">עכשיו התור של</p><div class="score">'+(i+1)+'</div>'+
-  (P.kids[i]?'<h2>'+esc(P.kids[i])+'</h2>':'')+'<p>'+job()+' כל הצוות עוזר, אבל רק מי שזה התור שלו מחזיק ולוחץ.</p><button class="primary wide" data-a="take">הטאבלט אצלי, ממשיכים</button></div>';}
+function passCard(){var i=holder();return '<div class="card win" style="text-align:center"><span class="tape">מעבירים את הטאבלט</span>'+message()+'<p class="big">עכשיו התור של</p><div class="score">'+face(i)+'</div><h2>'+kid(i)+'</h2>'+'<p>'+job()+' כל הצוות עוזר, אבל רק מי שזה התור שלו מחזיק ולוחץ.</p><button class="primary wide" data-a="take">הטאבלט אצלי, ממשיכים</button></div>';}
 function turnBar(){if(!turns())return '';var i=holder(),o=P.tEnd&&Date.now()>=P.tEnd;
- return '<div class="turn'+(o?' over':'')+'" id="turn"><b>'+(i+1)+'</b><span>הטאבלט אצל <strong>'+kid(i)+'</strong><br><small class="muted" id="tmsg">'+(o?TOVER:'כל הצוות עוזר')+'</small></span>'+
+ return '<div class="turn'+(o?' over':'')+'" id="turn"><b>'+face(i)+'</b><span>הטאבלט אצל <strong>'+kid(i)+'</strong><br><small class="muted" id="tmsg">'+(o?TOVER:'כל הצוות עוזר')+'</small></span>'+
   (P.tEnd?'<div class="tc"><i id="tclock">'+fmt(P.tEnd-Date.now())+'</i>זמן התור</div>':'')+'</div>';}
 
 /* ---------- views ---------- */
@@ -496,18 +569,20 @@ V.team=function(){var resume=P&&!P.end,own=G.title&&G.title!=='פריים WATCH'
  return '<div class="card"><div class="kindhead">'+ART[kind==='any'?'out':'sch']+'<div><h2>'+esc(own?G.title:KINDS[kind].n)+'</h2><p>'+(own?KINDS[kind].n:KINDS[kind].d)+'</p></div></div>'+
   '<label for="tname">איך קוראים לצוות שלכם? (לא חובה)<input type="text" id="tname" maxlength="24" autocomplete="off" value="'+esc(tname)+'"></label>'+
   '<span class="tape">כמה ילדים בצוות?</span><div class="kids">'+[1,2,3,4,5,6,7,8].map(function(m){return '<button data-a="kids" data-v="'+m+'" class="'+(kidsN===m?'sel':'')+'" aria-pressed="'+(kidsN===m)+'">'+m+'</button>';}).join('')+'</div>'+
-  '<p class="muted small">'+(kidsN===1?'משחק של ילד אחד, בלי תורות.':'אחרי "התחלה" עושים הגרלה: כל אחד בוחר קלף, והקלף קובע מי ראשון, מי שני ומי שלישי.')+'</p>'+
+  '<p class="muted small">'+(kidsN===1?'משחק של ילד אחד, בלי תורות.':'אחרי "התחלה" כל אחד בוחר קלף, והמשחק מגריל מי ראשון, מי שני ומי שלישי.')+'</p>'+
   (G.timePick==='team'?'<span class="tape">כמה זמן משחקים?</span><div class="mins">'+[10,15,20,30,45,60].map(function(m){return '<button data-a="mins" data-v="'+m+'" class="'+(+G.minutes===m?'sel':'')+'" aria-pressed="'+(+G.minutes===m)+'">'+m+' דק׳</button>';}).join('')+'</div>'
     :'<p class="muted">זמן המשחק: '+(+G.minutes?G.minutes+' דקות':'בלי הגבלה')+'. רק הבמאי משנה אותו.</p>')+
   message()+'<button class="primary wide" data-a="start">'+(resume&&armed==='start'?'לחצו שוב: המשחק הקודם יימחק':'התחלה')+'</button>'+
   (resume?'<p class="muted small">בטאבלט הזה יש משחק שלא הסתיים. "התחלה" מתחילה משחק חדש ומוחקת אותו.</p><button class="wide" data-a="resume">חוזרים למשחק שהתחלנו</button>':'')+'</div>'+back();};
 
-V.draw=function(){var n=DR.cards.length,d=DR.open.filter(Boolean).length,h='<div class="card"><span class="tape">הגרלה לפני המשחק</span><h2>מי ראשון?</h2>'+
-  '<p>כל אחד בוחר קלף אחד. המספר שעל הקלף הוא התור שלכם להחזיק את הטאבלט.</p><p class="muted">לא משנה מי בוחר קודם, הקלפים מעורבבים. השעון של המשחק עוד לא התחיל.</p>'+
-  '<p class="big" role="status">'+(d<n?'נבחרו '+d+' מתוך '+n:'זהו, לכולם יש מספר!')+'</p><div class="draw">';
- DR.cards.forEach(function(c,i){h+='<div>'+(DR.open[i]?'<div class="tcard">'+c+'</div><input type="text" maxlength="12" autocomplete="off" data-kid="'+(c-1)+'" aria-label="השם של מספר '+c+'" placeholder="שם (לא חובה)" value="'+esc(DR.names[c-1])+'">'
-   :'<button class="tcard" data-a="pickc" data-v="'+i+'" aria-label="קלף סגור '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC.clap+'"/></svg></button>')+'</div>';});
- return h+'</div>'+(d===n?'<button class="primary wide" data-a="begin">מתחילים לשחק</button>':'')+'</div><button class="ghost" data-a="team">חזרה</button>';};
+V.draw=function(){var d=DR.sel.length,n=DR.n,h='<div class="card"><span class="tape">הגרלה לפני המשחק</span>';
+ if(DR.order){h+='<h2>ההגרלה קבעה</h2><p class="muted">זה הסדר שבו תחזיקו את הטאבלט. השעון של המשחק עוד לא התחיל.</p><ol class="ord">';
+  DR.order.forEach(function(c,i){h+='<li style="--i:'+i+'"><b>'+(i+1)+'</b><i>'+CARDS[c][1]+'</i><span>'+(DR.names[c].trim()?'<strong>'+esc(DR.names[c].trim())+'</strong><small>'+CARDS[c][0]+'</small>':'<strong>'+CARDS[c][0]+'</strong>')+(i===0?'<small>פותחים איתך!</small>':'')+'</span></li>';});
+  return h+'</ol><button class="primary wide" data-a="begin">מתחילים לשחק</button></div><div class="row" style="justify-content:center"><button class="ghost" data-a="redraw">חזרה לקלפים</button></div>';}
+ h+='<h2>כל אחד בוחר קלף</h2><p>אחרי שלכולם יש קלף, המשחק מגריל מי ראשון, מי שני ומי שלישי.</p><p class="big" role="status">'+(d<n?'נבחרו '+d+' מתוך '+n:'לכולם יש קלף! רוצים להחליף? לחצו שוב על הקלף.')+'</p><div class="draw">';
+ CARDS.forEach(function(c,i){var on=DR.sel.indexOf(i)>=0;if(!on&&d>=n)return;h+='<div><button class="tcard'+(on?' on':'')+'" data-a="pickc" data-v="'+i+'" aria-pressed="'+on+'"'+'>'+c[1]+'<span>'+c[0]+'</span></button>'+
+  (on?'<input type="text" maxlength="12" autocomplete="off" data-kid="'+i+'" aria-label="השם של מי שבחר את '+c[0]+'" placeholder="שם (לא חובה)" value="'+esc(DR.names[i])+'">':'')+'</div>';});
+ return h+'</div>'+(d===n?'<button class="primary wide" data-a="drawgo">מגרילים!</button>':'')+'</div><button class="ghost" data-a="team">חזרה</button>';};
 
 V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
  if(needPass())return h+passCard()+'<div class="row" style="justify-content:center">'+muteBtn()+'<button class="ghost" data-a="home">למסך הפתיחה</button></div>';
@@ -516,8 +591,8 @@ V.play=function(){var s=G.stations[cur()],h=slate(),st=P.stage;
    '<p class="muted">פענחו את הרמז ולכו לשם יחד, כל הצוות. כשתגיעו, תקבלו משימת צילום.</p>'+message()+'<button class="primary wide" data-a="arrive">'+(s.type==='mission'?'מצאנו':'הגענו למקום')+'</button></div>';
  else if(st==='q'&&P.qT&&P.qT>Date.now())h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="big" style="text-align:center">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p>'+
    '<div class="score" id="qcount">'+Math.ceil((P.qT-Date.now())/1000)+'</div><p class="shutlbl">מוכנים?</p></div>';
- else if(st==='q'){var o='';s.opts.forEach(function(x,i){if(x)o+='<button class="opt wide'+(P.bad&&P.bad.indexOf(i)>=0?' bad':'')+'" data-a="ans" data-v="'+i+'">'+esc(x)+'</button>';});
-   h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="muted">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p><p class="big">'+esc(s.q)+'</p><div class="stack">'+o+'</div>'+message()+'</div>';}
+ else if(st==='q'){var o='',z=qz();z.opts.forEach(function(x,i){if(x)o+='<button class="opt wide'+(P.bad&&P.bad.indexOf(i)>=0?' bad':'')+'" data-a="ans" data-v="'+i+'">'+esc(x)+'</button>';});
+   h+='<div class="card"><span class="tape">שאלת קולנוע</span><p class="muted">'+(P.pos===0?'לפני שאני נותן לכם את הרמז הראשון, אתם צריכים לענות על שאלה.':'לפני הרמז הבא, עוד שאלה אחת.')+'</p><p class="big">'+esc(z.q)+'</p><div class="stack">'+o+'</div>'+message()+'</div>';}
  else if(st==='shoot'&&s.type==='mission')h+='<div class="card"><span class="tape">משימה · 20 נקודות</span><p class="big">'+esc(s.task)+'</p>'+
    '<label for="mcode">קוד ההצלחה (מקליד רק מי שנמצא בתחנה)<input class="pin" id="mcode" type="password" autocomplete="off"></label>'+message()+
    '<div class="row"><button class="ok" data-a="mdone">הצלחנו!</button><button class="cut" data-a="mskip">'+(armed==='mskip'?'לחצו שוב: ממשיכים בלי נקודות':'לא הצליח לנו')+'</button></div></div>';
@@ -575,7 +650,7 @@ V.hunt=function(){var h=slate()+'<div class="card"><span class="tape">הסצנה
 
 V.done=function(){var sh='';P.order.forEach(function(si,i){if(P.shots[si])sh+='<figure><div class="vf"><img alt="" src="'+P.shots[si]+'"></div><figcaption>סצנה '+(i+1)+' · '+SH[G.stations[si].shot].n+'</figcaption></figure>';});
  return slate()+'<div class="card win"><span class="tape">זה ראפ!</span><h2>'+(P.name?esc(P.name)+': מצאתם את האוצר':'מצאתם את האוצר')+'</h2><div class="score">'+total()+'</div><p class="shutlbl">נקודות'+(waiting()?', ועוד '+waiting()+' מחכות לבדיקת הבמאי.':'. הבמאי בדק את השוטים.')+'</p>'+
-  '<div class="stats"><div><b>'+fmt(P.end-P.start)+'</b>זמן</div><div><b>'+P.takesAll+'</b>טייקים</div><div><b>'+Object.keys(P.bonus).filter(function(k){return P.bonus[k];}).length+'/'+G.bonus.length+'</b>שאלות בונוס</div></div></div>'+
+  '<div class="stats"><div><b>'+fmt(P.end-P.start)+'</b>זמן</div><div><b>'+P.takesAll+'</b>טייקים</div><div><b>'+Object.keys(P.bonus).filter(function(k){return P.bonus[k];}).length+'/'+Math.min(blist().length,(+G.perSt||0)*G.stations.length)+'</b>שאלות בונוס</div></div></div>'+
   '<div class="card"><h2>דף הקונטקטים שלכם</h2><p class="muted">כל השוטים שצילמתם בדרך, לפי הסדר. יחד הם מספרים את המסע.</p><div class="sheet">'+sh+'</div></div>'+reviewCard()+
   '<button class="ghost" data-a="home">למסך הפתיחה</button>';};
 
@@ -605,6 +680,7 @@ V.edit=function(){var h='<div class="row" style="justify-content:space-between">
   (s.img?'<div class="vf fit"><img alt="" src="'+s.img+'"></div>':'')+
   '<div class="row"><span class="eyebrow">תמונה לרמז (למשל צילום של המורה):</span><button class="ghost" data-a="stcam" data-v="'+i+'">מצלמים עכשיו</button><button class="ghost" data-a="stpick" data-v="'+i+'">בוחרים מהגלריה</button>'+(s.img?'<button class="ghost" data-a="stdel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div>'+
   '<label>המשימה (צילום, או מה עושים אצל האדם)<textarea id="s'+i+'t" data-f="'+p+'task">'+esc(s.task)+'</textarea></label>'+
+  (has1(BANK,s.q)?'<p class="muted small">זו שאלה לדוגמה. בכל משחק חדש תבוא במקומה שאלה אחרת מהמאגר. שאלה שתכתבו בעצמכם תישאר קבועה בתחנה.</p>':'')+
   '<label>שאלת קולנוע (ריק = בלי שאלה)<input type="text" id="s'+i+'q" data-f="'+p+'q" value="'+esc(s.q)+'"></label>'+
   '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="s'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="'+p+'opts.'+j+'" value="'+esc(s.opts[j])+'">';}).join('')+'</div>'+
   '<label>התשובה הנכונה<select id="s'+i+'a" data-f="'+p+'ans" data-n="1">'+ao+'</select></label>'+
@@ -614,7 +690,7 @@ V.edit=function(){var h='<div class="row" style="justify-content:space-between">
  G.clues.forEach(function(c,i){h+='<fieldset><legend>רמז '+(i+1)+'</legend>'+(c.img?'<div class="vf fit"><img alt="" src="'+c.img+'"></div>':'')+
   '<label>טקסט הרמז (אפשר טקסט בלבד, תמונה בלבד, או שניהם)<textarea id="c'+i+'t" data-f="clues.'+i+'.text">'+esc(c.text)+'</textarea></label>'+
   '<div class="row"><button data-a="cluecam" data-v="'+i+'">מצלמים עכשיו</button><button data-a="cluepick" data-v="'+i+'">בוחרים מהגלריה</button>'+(c.img?'<button class="ghost" data-a="cluedel" data-v="'+i+'">הסרת התמונה</button>':'')+'</div></fieldset>';});
- h+='<h2>שאלות בונוס</h2><p class="muted">בכל תחנה נפתחות כמה שאלות מהרשימה, לפי הסדר, ויש ניסיון אחד לכל שאלה. אם השאלות ברשימה נגמרות, בתחנות האחרונות לא יופיע בונוס.</p>'+
+ h+='<h2>שאלות בונוס</h2><p class="muted">בכל תחנה נפתחות כמה שאלות מהרשימה, ויש ניסיון אחד לכל שאלה. בכל משחק חדש הסדר מתערבב. אם השאלות ברשימה נגמרות, בתחנות האחרונות לא יופיע בונוס.</p>'+
  '<label>כמה שאלות בונוס בכל תחנה (0 = בלי בונוס)<input type="text" id="e-per" data-f="perSt" data-n="1" inputmode="numeric" value="'+esc(G.perSt)+'" style="max-width:120px"></label>'+
  '<label>כמה שניות יש לכל שאלת בונוס (0 = בלי שעון)<input type="text" id="e-bsec" data-f="bSec" data-n="1" inputmode="numeric" value="'+esc(G.bSec)+'" style="max-width:120px"></label>';
  G.bonus.forEach(function(b,i){var ao='';for(var j=0;j<3;j++)ao+='<option value="'+j+'"'+(b.ans===j?' selected':'')+'>תשובה '+(j+1)+'</option>';
@@ -649,7 +725,7 @@ var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
- {v:'34',d:'04.12.2026',items:['עיצוב חדש: שער, דמות ומפה','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','אפשר לשחק גם כשהמכשיר לרוחב']},
+ {v:'34',d:'04.12.2026',items:['עיצוב חדש: שער, דמות ומפה','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','מאגר שאלות גדול יותר. בכל משחק חדש השאלות מתחלפות והתשובות מתערבבות','הגרלה חדשה: כל אחד בוחר קלף, והמשחק מגריל מי פותח','אפשר לשחק גם כשהמכשיר לרוחב']},
  {v:'33',d:'02.12.2026',items:['בוחרים כמה ילדים בצוות, מ-1 עד 8','הגרלה לפני המשחק: כל ילד בוחר קלף, והמספר שעליו קובע מתי התור שלו להחזיק את הטאבלט','לכל תור יש שעון משלו, ובין התורות מופיע מסך "מעבירים את הטאבלט"','כשיש יותר ילדים מתחנות, ילד אחד מוביל את השאלה ואת הדרך, וילד אחר מצלם','תיקון: משחק שהתחיל נשמר גם אם הדפדפן נסגר או מתרענן באמצע']},
  {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב מורה, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
  {v:'31',d:'01.12.2026',items:['פריים WATCH בכתובת משלה, עם אייקון של G.Z aLAB','עובדת גם בלי אינטרנט, אחרי פתיחה ראשונה עם וויי-פיי']}
@@ -735,15 +811,17 @@ function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return 
 /* ---------- actions ---------- */
 var A={
  start:function(){if(!kidsN){snd('bad');msg='בחרו קודם כמה ילדים בצוות.';msgGood=false;render(true);return;}if(P&&!P.end&&!arm('start'))return;
-  if(kidsN===1){begin();return;}var c=[],nm=[];for(var i=1;i<=kidsN;i++){c.push(i);nm.push('');}DR={cards:shuffle(c),open:[],names:nm};go('draw');},
+  if(kidsN===1){begin();return;}DR={n:kidsN,sel:[],order:null,names:CARDS.map(function(){return '';})};go('draw');},
  kids:function(v){kidsN=+v;render(true);},
- pickc:function(v){DR.open[+v]=true;snd('good');render(true);},
- begin:function(){begin(DR.names.map(function(x){return x.trim();}));},
+ pickc:function(v){var i=DR.sel.indexOf(+v);if(i>=0)DR.sel.splice(i,1);else if(DR.sel.length<DR.n){DR.sel.push(+v);snd('good');}render(true);},
+ drawgo:function(){DR.order=shuffle(DR.sel.slice());snd('win');render();},
+ redraw:function(){DR.order=null;render();},
+ begin:function(){var o=DR.order;begin(o.map(function(c){return DR.names[c].trim();}),o);},
  take:function(){P.tId=turnId();setTurn();saveP();go('play');},
  resume:function(){msg='';useKind(P.kind);go(P.end?'done':timeUp()?'timeup':P.pos>=G.stations.length?'hunt':'play');},
  home:function(){unlocked=false;go('home');},
  arrive:function(){P.score+=10;P.stage='shoot';saveP();go('play');msg='הגעתם! קיבלתם 10 נקודות.';msgGood=true;render();snd('good');},
- ans:function(v){var s=G.stations[cur()];if(+v===s.ans){var g=P.bad.length===0?10:P.bad.length===1?5:0;P.score+=g;snd('good');P.stage='go';P.bad=[];P.lastB=null;saveP();go('play');msg='נכון מאוד!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();}
+ ans:function(v){var s=qz();if(+v===s.ans){var g=P.bad.length===0?10:P.bad.length===1?5:0;P.score+=g;snd('good');P.stage='go';P.bad=[];P.lastB=null;saveP();go('play');msg='נכון מאוד!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();}
   else{snd('bad');P.wrong++;P.bad.push(+v);saveP();msg='לא מדויק. נסו שוב.';msgGood=false;render(true);}},
  hint:function(){P.hint=true;saveP();render(true);},
  cam:function(){openCam('shot',G.stations[cur()].shot);},
@@ -771,7 +849,7 @@ var A={
  how:function(){go('how');},
  ekind:function(v){if(!unlocked)return;useKind(v);go('edit');},
  bopen:function(){P.bOpen=Date.now();P.lastB=null;lastTick=Math.min(5,Math.ceil(+G.bSec));saveP();render(true);snd('tick');},
- bonus:function(v){var i=nextBonus();if(i<0)return;var b=G.bonus[i],late=v==='t',ok=!late&&+v===b.ans;P.bonus[i]=ok;P.bOpen=0;P.bAt=(P.bAt||0)+1;snd(ok?'good':'bad');if(ok)P.score+=5;
+ bonus:function(v){var i=nextBonus();if(i<0)return;var b=blist()[i],late=v==='t',ok=!late&&+v===b.ans;P.bonus[i]=ok;P.bOpen=0;P.bAt=(P.bAt||0)+1;snd(ok?'good':'bad');if(ok)P.score+=5;
   P.lastB={ok:ok,t:ok?'נכון! קיבלתם 5 נקודות.':(late?'נגמר הזמן! ':'לא נכון. ')+'התשובה הנכונה: '+b.opts[b.ans]};saveP();if(view==='play'||view==='hunt')render(true);},
  addbq:function(){G.bonus.push({q:'',opts:['','',''],ans:0});saveG();render(true);},
  delbq:function(v){if(!arm('bq'+v))return;G.bonus.splice(+v,1);saveG();render(true);},
@@ -790,7 +868,7 @@ var A={
  exp:function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='frame-adventure.json';document.body.appendChild(a);a.click();a.remove();msg='הקובץ נשמר בהורדות.';msgGood=true;}catch(e){msg='השמירה נכשלה בדפדפן הזה.';msgGood=false;}render(true);},
  imp:function(){document.getElementById('imp').click();},
  resetp:function(){if(!arm('resetp'))return;P=null;save('prog',null);msg='ההתקדמות נמחקה.';msgGood=true;render(true);},
- resetg:function(){if(!arm('resetg'))return;var pin=G.pin;G=defaults(kind);G.pin=pin;saveG();render(true);},
+ resetg:function(){if(!arm('resetg'))return;var pin=G.pin;G=defaults(kind);G.pin=pin;syncClues();saveG();render(true);},
  menu:function(){menuOpen=!menuOpen;render(true);if(menuOpen){var f=app.querySelector('#mainmenu [role=menuitem]');if(f)f.focus();}},
  mclose:function(){render(true);},
  minstall:function(){if(installPrompt&&!isInstalled()){var p=installPrompt;installPrompt=null;render(true);p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==='accepted')toast('מתקינים…');},function(){});return;}go('install');},
@@ -872,8 +950,8 @@ var booted=false;
 function boot(){if(booted)return;booted=true;render();}
 /* the gate comes in once per launch, then stays still */
 var intro=true;setTimeout(function(){intro=false;app.classList.remove('intro');},3800);
-Promise.all([load('game'),load('game-any'),load('prog'),load('mute')]).then(function(r){mute=r[3]===true?2:(+r[3]||0);
- var ok=function(g){return g&&g.stations&&g.v===VER;},pr=r[2];
+Promise.all([load('game'),load('game-any'),load('prog'),load('mute'),load('seen')]).then(function(r){mute=r[3]===true?2:(+r[3]||0);
+ SEEN=r[4]||[];var ok=function(g){return g&&g.stations&&g.v===VER;},pr=r[2];
  if(ok(r[0])){GS.school=r[0];GS.school.kind='school';}
  if(ok(r[1]))GS.any=r[1];else GS.any.pin=GS.school.pin;
  if(pr){if(!KINDS[pr.kind])pr.kind='school';if(!ok(pr.kind==='any'?r[1]:r[0])){pr=null;save('prog',null);}}
