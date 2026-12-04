@@ -606,7 +606,7 @@ V.how=function(){var lad='';
   '</ol><p class="muted">בסוף הבמאי בודק את השוטים. רק שוט שהוא מאשר מקבל נקודות.</p></div>'+
   '<div class="card"><span class="tape">ששת גדלי השוט</span><p class="muted">אותה דמות, אותו מקום. רק גודל השוט משתנה.</p><div class="ladder">'+lad+'</div></div>'+
   '<div class="card"><span class="tape">ניקוד</span><dl class="pts">'+[['הגעתם למקום',10],['תשובה נכונה בניסיון ראשון',10],['תשובה נכונה בניסיון שני',5],['שוט שהבמאי אישר',20],['השוט הצליח בטייק הראשון','+5'],['שאלת בונוס',5],['מציאת האוצר',50],['כל דקה שנשארה בשעון',1]].map(function(x){return '<dt>'+x[0]+'</dt><dd dir="ltr">'+x[1]+'</dd>';}).join('')+'</dl></div>'+
-  '<div class="card"><span class="tape">למי שמארגן את המשחק</span><p>לפני שמתחילים מחביאים אוצר, ועליו פתק עם מילת הקוד. את מילת הקוד, את התחנות ואת הרמזים רואים ומשנים ב"מצב מורה", בתפריט.</p></div>'+
+  '<div class="card"><span class="tape">למי שמארגן את המשחק</span><p>לפני שמתחילים מחביאים אוצר, ועליו פתק עם מילת הקוד. את מילת הקוד, את התחנות ואת הרמזים רואים ומשנים ב"מצב במאי", בתפריט.</p></div>'+
   '<button class="primary wide" data-a="home">הבנו, בוחרים משחק</button>';};
 
 V.team=function(){var resume=P&&!P.end,own=G.title&&G.title!=='פריים WATCH';
@@ -698,19 +698,19 @@ V.done=function(){var sh='';P.order.forEach(function(si,i){if(P.shots[si])sh+='<
   '<div class="card"><h2>דף הקונטקטים שלכם</h2><p class="muted">כל השוטים שצילמתם בדרך, לפי הסדר. יחד הם מספרים את המסע.</p><div class="sheet">'+sh+'</div></div>'+reviewCard()+
   '<button class="ghost" data-a="home">למסך הפתיחה</button>';};
 
-V.gate=function(){return '<div class="card"><h2>מצב מורה</h2><label for="gpin">קוד מורה<input class="pin" id="gpin" type="password" inputmode="numeric" autocomplete="off"></label>'+
+V.gate=function(){return '<div class="card"><h2>מצב במאי</h2><label for="gpin">קוד הבמאי<input class="pin" id="gpin" type="password" inputmode="numeric" autocomplete="off"></label>'+
   '<p class="muted small">הקוד ההתחלתי הוא 1234. אפשר לשנות אותו בפנים.</p>'+message()+
   '<div class="row"><button class="primary" data-a="enter">כניסה</button><button class="ghost" data-a="home">חזרה</button></div></div>';};
 
 V.edit=function(){var h='<div class="row" style="justify-content:space-between"><h2>הגדרות המשחק</h2><button class="primary" data-a="home">סיימתי</button></div>'+
- '<div class="card"><span class="eyebrow">איזה משחק עורכים?</span><div class="seg">'+['any','school'].map(function(k){return '<button data-a="ekind" data-v="'+k+'" class="'+(kind===k?'sel':'')+'" aria-pressed="'+(kind===k)+'">'+KINDS[k].n+'</button>';}).join('')+'</div><p class="muted small">לכל משחק תחנות, רמזים והגדרות משלו. קוד המורה משותף לשניהם.</p></div>'+
+ '<div class="card"><span class="eyebrow">איזה משחק עורכים?</span><div class="seg">'+['any','school'].map(function(k){return '<button data-a="ekind" data-v="'+k+'" class="'+(kind===k?'sel':'')+'" aria-pressed="'+(kind===k)+'">'+KINDS[k].n+'</button>';}).join('')+'</div><p class="muted small">לכל משחק תחנות, רמזים והגדרות משלו. קוד הבמאי משותף לשניהם.</p></div>'+
  '<div class="card"><label>שם המשחק<input type="text" id="e-title" data-f="title" value="'+esc(G.title)+'"></label>'+
- '<div class="two"><label>קוד מורה<input type="text" id="e-pin" data-f="pin" inputmode="numeric" value="'+esc(G.pin)+'"></label>'+
+ '<div class="two"><label>קוד הבמאי<input type="text" id="e-pin" data-f="pin" inputmode="numeric" value="'+esc(G.pin)+'"></label>'+
  '<label>מילת הקוד שעל האוצר<input type="text" id="e-code" data-f="code" value="'+esc(G.code)+'"></label></div>'+
  '<div class="two"><label>זמן המשחק בדקות (0 = בלי הגבלה)<input type="text" id="e-min" data-f="minutes" data-n="1" inputmode="numeric" value="'+esc(G.minutes)+'"></label>'+
  '<div class="stack" style="justify-content:flex-end"><button data-a="resett">איפוס הטיימר בטאבלט הזה</button></div></div>'+(view==='edit'&&msg?message():'')+
- '<label>מי קובע את זמן המשחק?<select id="e-tp" data-f="timePick"><option value="team"'+(G.timePick==='team'?' selected':'')+'>גם הצוות, לפני שמתחילים</option><option value="teacher"'+(G.timePick==='teacher'?' selected':'')+'>רק אני, כאן במצב מורה</option></select></label>'+
- '<p class="muted small">קוד המורה משמש לשלושה דברים בלבד: כניסה למצב מורה, בדיקת השוטים בסוף המשחק ואיפוס הטיימר.</p></div>'+
+ '<label>מי קובע את זמן המשחק?<select id="e-tp" data-f="timePick"><option value="team"'+(G.timePick==='team'?' selected':'')+'>גם הצוות, לפני שמתחילים</option><option value="teacher"'+(G.timePick==='teacher'?' selected':'')+'>רק אני, כאן במצב במאי</option></select></label>'+
+ '<p class="muted small">קוד הבמאי משמש לשלושה דברים בלבד: כניסה למצב במאי, בדיקת השוטים בסוף המשחק ואיפוס הטיימר.</p></div>'+
  '<p class="muted">כל טאבלט מערבב את סדר התחנות בעצמו, כך שהצוותים לא הולכים זה אחרי זה. רמזי האוצר נחשפים תמיד באותו סדר, מהקרוב אל הרחב.</p>';
  G.stations.forEach(function(s,i){var p='stations.'+i+'.',so='',ao='';
   Object.keys(SH).forEach(function(k){so+='<option value="'+k+'"'+(s.shot===k?' selected':'')+'>'+SH[k].n+'</option>';});
@@ -769,12 +769,12 @@ var APP_DATE='04.12.2026';
 var APP_URL='https://gzfilm.github.io/frame-watch/';
 // "What's new": newest first. Add an entry here with every update (and bump CACHE in sw.js).
 var CHANGES=[
- {v:'37',d:'04.12.2026',items:['נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל']},
+ {v:'37',d:'04.12.2026',items:['נוגעים בילדה במסך הפתיחה, והיא מצביעה אל המגדל','"מצב מורה" נקרא עכשיו "מצב במאי"']},
  {v:'36',d:'04.12.2026',items:['נוגעים בילדים במסך הפתיחה, וכל אחד זז אחרת','מסך הפתיחה עבר ליום: שמיים כחולים ושמש','חמש הנקודות הגדולות בשביל: גשם, שקיעה, ברקים, ילד במגלשה וגיבור מעופף','כפתור "הורדת האייקון" בדף ההורדה']},
  {v:'35',d:'04.12.2026',items:['מסך הפתיחה חי: נוגעים בשם המשחק, גוררים את מסגרת הפוקוס, והצמיג מתנדנד','"המשחקים שלנו" בתפריט: ממשיכים משחק שלא הסתיים, רואים את השוטים של משחקים קודמים ומוחקים','משחק חדש כבר לא מוחק את הקודם. הוא נשמר, והשעון שלו עוצר','הורדת האייקון: קישור שלוחצים עליו או מעתיקים, והסבר איך מחליפים אייקון ישן']},
  {v:'34',d:'04.12.2026',items:['עיצוב חדש: שם המשחק, שער, דמות, מפה ואייקון','"הורדת האייקון לטלפון" נמצאת תמיד בתפריט, גם אחרי שהתקנתם','שני משחקים: "בכל מקום" לגינה, לטיול או ליום הולדת, ו"בבית הספר"','לכל משחק מסלול והגדרות משלו. מה שכבר כתבתם נשמר תחת "בבית הספר"','הסבר המשחק, הניקוד וששת גדלי השוט עברו למסך "איך משחקים"','מאגר שאלות גדול יותר. בכל משחק חדש השאלות מתחלפות והתשובות מתערבבות','הגרלה חדשה: כל אחד בוחר קלף, והמשחק מגריל מי פותח','אפשר לשחק גם כשהמכשיר לרוחב']},
  {v:'33',d:'02.12.2026',items:['בוחרים כמה ילדים בצוות, מ-1 עד 8','הגרלה לפני המשחק: כל ילד בוחר קלף, והמספר שעליו קובע מתי התור שלו להחזיק את הטאבלט','לכל תור יש שעון משלו, ובין התורות מופיע מסך "מעבירים את הטאבלט"','כשיש יותר ילדים מתחנות, ילד אחד מוביל את השאלה ואת הדרך, וילד אחר מצלם','תיקון: משחק שהתחיל נשמר גם אם הדפדפן נסגר או מתרענן באמצע']},
- {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב מורה, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
+ {v:'32',d:'01.12.2026',items:['תפריט חדש: בית, מצב במאי, התקנה במסך הבית, שיתוף, מה חדש, בדיקת עדכונים, ואודות ופרטיות','האפליקציה מתעדכנת לבד בכל פתיחה עם אינטרנט, ואפשר גם לבדוק עדכון מהתפריט','הודעה קטנה כשהאפליקציה מתעדכנת']},
  {v:'31',d:'01.12.2026',items:['פריים WATCH בכתובת משלה, עם אייקון של G.Z aLAB','עובדת גם בלי אינטרנט, אחרי פתיחה ראשונה עם וויי-פיי']}
 ];
 var menuOpen=false,newVer=false,installPrompt=null,toastT=0;
@@ -805,7 +805,7 @@ function menuPanel(){
  return '<button type="button" class="menuveil" data-a="mclose" aria-label="סגירת התפריט" tabindex="-1"></button>'+
   '<nav class="menu" id="mainmenu" role="menu" aria-label="תפריט">'+
   it('home',MI.home,'בית','מסך הפתיחה')+
-  (teacher?it('home',MI.teacher,'יציאה ממצב מורה',''):it('gate',MI.teacher,'מצב מורה','גם להורים ולמדריכים. נכנסים עם קוד'))+
+  (teacher?it('home',MI.teacher,'יציאה ממצב במאי',''):it('gate',MI.teacher,'מצב במאי','למורים, להורים ולמדריכים. נכנסים עם קוד'))+
   it('minstall',MI.install,'הורדת האייקון לטלפון',isInstalled()?'כבר מותקן כאן. איך מוסיפים למכשיר נוסף':'או לטאבלט. נפתח כמו אפליקציה')+
   it('mgames',MI.games,'המשחקים שלנו',openN()?(openN()===1?'משחק אחד מחכה להמשך':openN()+' משחקים מחכים להמשך'):'ממשיכים משחק, רואים את השוטים או מוחקים')+
   it('mshare',MI.share,'שיתוף האפליקציה','שליחת הקישור לחברים ולמורים')+
@@ -837,7 +837,7 @@ var SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 function linkBox(){return '<br><a class="applink" dir="ltr" href="'+APP_URL+'" target="_blank" rel="noopener">'+APP_URL.replace('https://','')+'</a><span class="linkrow"><button type="button" data-a="copylink">העתקת הקישור</button>'+(navigator.share?'<button type="button" data-a="sendlink">שליחת הקישור</button>':'')+'</span>';}
 /* an icon that is already on the screen: Android offers to change it, iPhone and iPad never do, there it has to be added again */
 var iconOpen=false;
-function iconBox(st){var keep='<p class="muted small">מה ששמור באייקון הישן לא עובר לבד, ועלול להימחק איתו. כתבתם תחנות ורמזים? לפני ההסרה נכנסים ל"מצב מורה" בישן ולוחצים <b>"שמירת המשחק כקובץ"</b>, לכל משחק בנפרד. בחדש לוחצים <b>"טעינת משחק מקובץ"</b>.</p>';
+function iconBox(st){var keep='<p class="muted small">מה ששמור באייקון הישן לא עובר לבד, ועלול להימחק איתו. כתבתם תחנות ורמזים? לפני ההסרה נכנסים ל"מצב במאי" בישן ולוחצים <b>"שמירת המשחק כקובץ"</b>, לכל משחק בנפרד. בחדש לוחצים <b>"טעינת משחק מקובץ"</b>.</p>';
  var ios='<h3>באייפון ובאייפד</h3><p>המכשיר לא מחליף אייקון לבד, אז מוסיפים אותו מחדש:</p><ol class="steps">'+st(1,'פותחים את הקישור ב-<b>Safari</b>.'+linkBox())+st(2,'כפתור השיתוף '+SHARE_ICON+' ← <b>"הוסף למסך הבית"</b> ← <b>"הוסף"</b>.')+st(3,'פותחים את האייקון החדש ובודקים שהוא עובד. רק אז מסירים את הישן.')+'</ol>';
  var andr='<h3>באנדרואיד</h3><p>סוגרים את המשחק ופותחים אותו שוב מהאייקון כשיש אינטרנט. Chrome אמור להציע להחליף את האייקון, לפעמים רק אחרי יום או יומיים. מאשרים, וזהו. לא צריך להסיר כלום.</p>';
  return '<div class="iconbox" id="iconbox">'+(IS_IOS?ios+keep:IS_ANDROID?andr:andr+ios+keep)+'</div>';}
