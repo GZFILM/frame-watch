@@ -523,7 +523,7 @@ function pk(){return !!P&&!P.end&&P.kind===kind;} function saveP(){if(P)P.at=Dat
    stations and clues (P.g), so it can go on even if the game was edited since. ARCH is the list of them, newest first. */
 var ARCH=[];
 function useP(){useKind(P.kind);if(P.g){P.g.pin=GS[P.kind].pin;G=P.g;}}
-function shiftP(ms){if(P.end)return;['start','t0','tEnd','qT','bOpen','tAt'].forEach(function(k){if(P[k])P[k]+=ms;});}
+function shiftP(ms){if(P.end)return;['start','t0','tEnd','qT','bOpen'].forEach(function(k){if(P[k])P[k]+=ms;});}
 function wake(){var gap=Date.now()-(P.at||Date.now());if(gap>1800000)shiftP(gap);}   // nobody touched the game for half an hour: the clock was standing still
 function meta(p){var g=p.g||GS[p.kind];return {id:p.id,kind:p.kind,name:p.name,kids:p.kids?p.kids.length:1,start:p.day||p.start,end:p.end||0,pos:p.pos,n:g.stations.length,score:p.score,shots:Object.keys(p.shots||{}).length};}
 function stash(){if(!P)return;wake();P.id=P.id||Date.now();P.day=P.day||P.start;if(!P.g)P.g=JSON.parse(JSON.stringify(GS[P.kind]));P.at=Date.now();ARCH.unshift(meta(P));save('a:'+P.id,P);delete mem['a:'+P.id];save('arch',ARCH);P=null;save('prog',null);}
@@ -573,7 +573,7 @@ function cur(){return P.order[P.pos];}
 function norm(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
 /* one-time approval code: the director's own device turns the shot number into a code, so the pupils never see the teacher PIN */
 function resp(c){var s=String(G.pin)+'#'+c,x=7;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))%1000003;return('00'+x%1000).slice(-3);}
-function timeUp(){if(!P||P.end||P.tAt||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
+function timeUp(){if(!P||P.end||!+G.minutes||left()>0)return false;if(!P.chal2){P.chal2=10+Math.floor(Math.random()*90);saveP();}return true;}
 function syncClues(){if(G.title==='פריים הרפתקה'||G.title==='מרדף בפריים')G.title='פריים WATCH';if(!G.bonus)G.bonus=[];if(G.perSt==null||G.perV!==2){G.perSt=2;G.perV=2;}if(!G.timePick)G.timePick='team';if(G.bankV!==1){G.bankV=1;if(G.bonus.some(function(b){return has1(base().bonus,b.q);}))MORE_BO.forEach(function(a){if(!has1(G.bonus,a[0]))G.bonus.push(qo(a));});}if(G.bSec==null||G.bSecV!==2){G.bSec=5;G.bSecV=2;}if(!G.teams)G.teams=4;if(G.way!=='clap')G.way='clues';if(G.minutes==null)G.minutes=30;while(G.clues.length<G.stations.length)G.clues.push({text:'',img:''});G.clues.length=G.stations.length;}
 
 /* ---------- the clapper game ----------
@@ -597,13 +597,13 @@ function cinema(open){var hd='';for(var i=0;i<9;i++)hd+='<path d="M'+(i*46-8)+' 
  return '<div class="cine'+(open?' open':'')+(run?' run':'')+'">'+(open?xph(P.zoom||0,P.zoom===2,'',run?LEAD:''):'<div class="dark"></div>')+'<div class="cur a"></div><div class="cur b"></div>'+(open?'<div class="beam"></div>':'<div class="sign">הקולנוע סגור</div>')+'<svg class="heads" viewBox="0 0 400 56" preserveAspectRatio="none" fill="#160822" aria-hidden="true">'+hd+'</svg></div>';}
 function huntC(){var h=slate(),end='<div class="mapview"><h2>המפה שלנו</h2>'+tmap()+'</div>'+bonusCard()+'<button class="ghost" data-a="home">למסך הפתיחה</button>';
  if(P.tAt)return h+'<div class="card"><span class="tape">השוט האחרון</span><h2>אתם, הקלאפר והאוצר</h2><div class="vf fit"><img alt="השוט שלכם עם האוצר" src="'+P.pending+'"></div><p class="big">רואים בשוט את הצוות, את הקלאפר ואת האוצר?</p>'+
-  '<div class="row"><button class="ok" data-a="tok">כן, זה ראפ!</button><button class="cut" data-a="tredo">לא. מצלמים שוב</button></div><p class="muted small">השעון עצר ברגע הצילום. הבמאי בודק גם את השוט הזה.</p></div>';
+  '<div class="row"><button class="ok" data-a="tok">כן, זה ראפ!</button><button class="cut" data-a="tredo">לא. מצלמים שוב</button></div><p class="muted small">השעון עדיין רץ! הוא נעצר כשלוחצים "זה ראפ!". הבמאי בודק גם את השוט הזה.</p></div>';
  if(!P.open)return h+'<div class="card"><span class="tape">הסצנה האחרונה</span><h2>פתחו את הקולנוע</h2>'+cinema(false)+'<p>צילמתם את כל השוטים. המילה הסודית של הצוות פותחת את הווילון, ועל המסך תראו איפה האוצר.</p>'+
   '<label for="ccode">המילה הסודית שלכם<input id="ccode" type="text" autocomplete="off"></label>'+message()+'<button class="primary wide" data-a="curtain">פותחים את הווילון</button><p class="muted small">שכחתם? הבמאי יכול לפתוח עם הקוד שלו.</p></div>'+end;
  var l=P.zoom||0,ok=G.tx&&G.tx.img;
  return h+'<div class="card"><span class="tape">האיקס על המסך</span><h2>האוצר נמצא כאן</h2>'+(ok?cinema(true)+'<p class="shutlbl">'+ZN[l]+'</p>'+
    (l<2?'<button class="wide" data-a="widen">להרחיב את הפריים (פחות '+WIDEN+' נקודות)</button>':'<p class="muted">האיקס מסמן איפה לחפש.</p>'):'<p class="big">התמונה של המקום חסרה. שאלו את הבמאי.</p>')+'</div>'+
-  '<div class="card"><span class="tape">משימת צילום אחרונה</span><p class="big">מצאתם? צלמו שוט של הצוות עם האוצר ועם הקלאפר.</p><p class="muted">הצילום עוצר את השעון.</p><button class="shutter" data-a="tcam" aria-label="מצטלמים עם האוצר"><span></span></button><p class="shutlbl">מצאנו! מצטלמים</p></div>'+end;}
+  '<div class="card"><span class="tape">משימת צילום אחרונה</span><p class="big">מצאתם? צלמו שוט של הצוות עם האוצר ועם הקלאפר.</p><p class="muted">השעון רץ עד שאתם מאשרים את השוט.</p><button class="shutter" data-a="tcam" aria-label="מצטלמים עם האוצר"><span></span></button><p class="shutlbl">מצאנו! מצטלמים</p></div>'+end;}
 
 /* ---------- team turns ----------
    P.kids = names in the order of the draw, P.ic = the card each of them took. One turn per station, in card order, round and round.
@@ -974,7 +974,7 @@ var A={
  widen:function(){var o=P.zoom||0;P.zoom=Math.min(2,o+1);P.score=Math.max(0,P.score-WIDEN);saveP();render(true);var im=app.querySelector('.xph>img');if(im&&!calm){im.style.cssText=zcss(o)+';transition:none';void im.offsetWidth;im.style.cssText=zcss(P.zoom);}},
  tcam:function(){openCam('tre','האוצר');},
  tredo:function(){P.tAt=0;P.pending='';saveP();go('hunt');},
- tok:function(){var end=P.tAt;P.shots.t=P.pending;P.shotPts.t=50+(+G.minutes?Math.max(0,Math.floor((G.minutes*60000-(end-P.t0))/60000)):0);delete P.ok.t;P.pending='';P.tAt=0;P.end=end;saveP();go('done');snd('treasure');},
+ tok:function(){var end=Date.now();P.shots.t=P.pending;P.shotPts.t=50+(+G.minutes?Math.max(0,Math.floor((G.minutes*60000-(end-P.t0))/60000)):0);delete P.ok.t;P.pending='';P.tAt=0;P.end=end;saveP();go('done');snd('treasure');},
  txcam:function(){camFor={tx:1};document.getElementById('cam').click();},
  txpick:function(){camFor={tx:1};document.getElementById('pick').click();},
  txdel:function(){G.tx=null;saveG();render(true);},
