@@ -1,6 +1,6 @@
 // FRAME WATCH offline support.
 // Internet first, so updates arrive right away. Without Wi-Fi it opens the copy saved on the tablet.
-const CACHE = 'framewatch-v3';   // bump to clear old copies on every device
+const CACHE = 'framewatch-v4';   // bump to clear old copies on every device
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'icons/framewatch-icon-192.png', 'icons/framewatch-icon-512.png', 'icons/framewatch-icon-180.png'];
 
